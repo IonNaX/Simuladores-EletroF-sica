@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IonNaX • Camadas Atômicas, Temperatura (0 K–1000 K) e Condução Elétrica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Segoe UI"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        ink: '#050505',
+                        paper: '#ffffff',
+                        surface: '#fafafa',
+                        subtle: '#f4f4f5',
+                        line: '#e4e4e7',
+                        valence: '#b45309',
+                        valenceBright: '#d97706',
+                        rupture: '#991b1b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #ffffff;
+            color: #050505;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Sliders estilo hairline editorial IonNaX */
+        input[type="range"].ion-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 18px;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].ion-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 1.5px;
+            background: #050505;
+        }
+        input[type="range"].ion-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #ffffff;
+            border: 2px solid #050505;
+            border-radius: 50%;
+            margin-top: -5.25px;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"].ion-slider:hover::-webkit-slider-thumb {
+            transform: scale(1.18);
+            background: #050505;
+        }
+        input[type="range"].ion-slider::-moz-range-track {
+            width: 100%;
+            height: 1.5px;
+            background: #050505;
+        }
+        input[type="range"].ion-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #ffffff;
+            border: 2px solid #050505;
+            border-radius: 50%;
+        }
+
+        /* Grade pontilhada sutil de papel técnico */
+        .lab-grid {
+            background-color: #ffffff;
+            background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Scrollbar minimalista */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #fafafa; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+        /* Modo de apresentação: dá prioridade ao palco e mantém a telemetria visível. */
+        body.presentation-mode #mainLayout {
+            max-width: none;
+            padding-left: clamp(12px, 2.5vw, 40px);
+            padding-right: clamp(12px, 2.5vw, 40px);
+        }
+        body.presentation-mode #mainLayout > aside {
+            display: none;
+        }
+        body.presentation-mode #canvasWrapper {
+            height: clamp(500px, 72vh, 860px);
+        }
+        #presentationBadge { display: none; }
+        body.presentation-mode #presentationBadge { display: block; }
+        body.presentation-mode #btnPresentation {
+            background: #050505;
+            color: #ffffff;
+            border-color: #050505;
+        }
+        #btnPresentation[aria-pressed="true"] {
+            background: #050505;
+            color: #ffffff;
+            border-color: #050505;
+        }
+        @media (max-height: 700px) {
+            body.presentation-mode #canvasWrapper { height: 58vh; min-height: 340px; }
+        }
+        @media (max-width: 640px) {
+            body.presentation-mode #canvasWrapper { height: 58vh; min-height: 320px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink font-sans selection:bg-ink selection:text-paper">
+
+    <!-- Cabeçalho Compacto Oficial IonNaX -->
+    <header class="border-b border-ink bg-paper sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Logotipo SVG Oficial IonNaX (exato de IonNaX_animacao-v3_3.html) -->
+                <button id="logoTrigger" type="button" title="Clique para reproduzir a animação da marca IonNaX" class="group flex items-center focus:outline-none">
+                    <svg id="ionnaxLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="65 92 435 138" class="h-8 sm:h-9 w-auto overflow-visible" role="img" aria-label="Animação do logotipo IonNaX">
+                        <title>IonNaX — logotipo</title>
+                        <defs>
+                            <clipPath id="clip-wave-1"><rect x="170" y="0" width="320" height="320"/></clipPath>
+                            <clipPath id="clip-wave-2"><rect x="146" y="0" width="268" height="320"/></clipPath>
+                        </defs>
+
+                        <g id="cables" fill="none" stroke="#050505" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+                            <path id="cable-1"/>
+                            <path id="cable-2"/>
+                        </g>
+
+                        <g id="finalWaves" fill="none" stroke="#050505" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+                            <path id="wave-1" clip-path="url(#clip-wave-1)" d="M170.00 162.00 C174.85 153.09 179.70 144.18 184.55 136.38 C189.39 128.57 194.24 121.89 199.09 117.14 C203.94 112.39 208.79 109.59 213.64 109.09 C218.48 108.58 223.33 110.36 228.18 114.22 C233.03 118.08 237.88 124.01 242.73 131.27 C247.58 138.53 252.42 147.12 257.27 155.98 C262.12 164.83 266.97 173.94 271.82 182.19 C276.67 190.43 281.52 197.79 286.36 203.36 C291.21 208.94 296.06 212.71 300.91 214.23 C305.76 215.74 310.61 215.00 315.45 212.07 C320.30 209.15 325.15 204.07 330.00 197.44 C334.85 190.81 339.70 182.65 344.55 173.97 C349.39 165.28 354.24 156.09 359.09 147.51 C363.94 138.94 368.79 131.00 373.64 124.67 C378.48 118.34 383.33 113.64 388.18 111.13 C393.03 108.63 397.88 108.33 402.73 110.28 C407.58 112.22 412.42 116.40 417.27 122.31 C422.12 128.22 426.97 135.84 431.82 144.24 C436.67 152.64 441.52 161.80 446.36 170.60 C451.21 179.39 456.06 187.81 460.91 194.81 C465.76 201.81 470.61 207.38 475.45 210.84 C480.30 214.31 485.15 215.65 490.00 214.70"/>
+                            <path id="wave-2" clip-path="url(#clip-wave-2)" d="M146.00 207.90 C150.96 212.46 155.93 214.93 160.89 215.00 C165.85 215.06 170.81 212.72 175.78 208.27 C180.74 203.82 185.70 197.27 190.67 189.47 C195.63 181.66 200.59 172.62 205.56 163.50 C210.52 154.38 215.48 145.20 220.44 137.14 C225.41 129.08 230.37 122.16 235.33 117.27 C240.30 112.37 245.26 109.52 250.22 109.06 C255.19 108.61 260.15 110.57 265.11 114.68 C270.07 118.79 275.04 125.04 280.00 132.64 C284.96 140.23 289.93 149.16 294.89 158.26 C299.85 167.36 304.81 176.62 309.78 184.86 C314.74 193.09 319.70 200.27 324.67 205.49 C329.63 210.71 334.59 213.94 339.56 214.78 C344.52 215.61 349.48 214.05 354.44 210.29 C359.41 206.53 364.37 200.58 369.33 193.21 C374.30 185.83 379.26 177.05 384.22 167.98 C389.19 158.91 394.15 149.58 399.11 141.19 C404.07 132.80 409.04 125.36 414.00 119.83"/>
+                        </g>
+
+                        <path id="letterI" fill="#050505" opacity="0" d="M75 103 H89 V219 H75 Z"/>
+
+                        <g id="letterO" opacity="0">
+                            <path id="oFill" fill="#050505" fill-rule="evenodd" d="M146 101 C124 101 110 115 110 139 V183 C110 207 123 220 146 220 C169 220 181 206 181 183 V139 C181 115 168 101 146 101 Z M146 116 C160 116 166 125 166 140 V182 C166 197 160 205 146 205 C132 205 125 197 125 182 V140 C125 125 132 116 146 116 Z"/>
+                        </g>
+
+                        <rect id="caret" x="73" y="103" width="2.2" height="116" fill="#050505" opacity="0"/>
+                        <path id="caretThirdWave" fill="none" stroke="#050505" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+                    </svg>
+                </button>
+
+                <div class="hidden sm:block h-6 w-[1px] bg-line"></div>
+
+                <div class="leading-tight">
+                    <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 block">Biblioteca Educacional IonNaX • Estado Sólido &amp; Dielétricos</span>
+                    <h1 class="text-xs sm:text-sm font-semibold tracking-tight text-ink">
+                        Camadas Atômicas (K–P), Valência e Escalas Reais de Condução Elétrica
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Ações Enxutas do Cabeçalho -->
+            <div class="flex items-center gap-1.5">
+                <button id="btnPause" type="button" class="px-2.5 py-1.5 border border-line bg-paper hover:border-ink text-[11px] font-mono uppercase tracking-wider transition flex items-center gap-1">
+                    <span id="pauseIcon">❚❚</span>
+                    <span id="pauseLabel">Pausar</span>
+                </button>
+                <button id="btnStep" type="button" class="px-2.5 py-1.5 border border-line bg-paper hover:border-ink text-[11px] font-mono uppercase tracking-wider transition" title="Avançar um passo físico discreto">
+                    Passo &rarr;
+                </button>
+                <button id="btnReset" type="button" class="px-2.5 py-1.5 border border-line bg-paper hover:border-ink text-[11px] font-mono uppercase tracking-wider transition">
+                    Reiniciar
+                </button>
+                <button id="btnPresentation" type="button" aria-pressed="false" title="Ampliar o palco e ocultar os painéis laterais (Esc para sair)" class="px-3 py-1.5 border border-ink bg-ink text-paper hover:bg-zinc-800 text-[11px] font-mono font-bold uppercase tracking-wider transition">
+                    ⛶ Modo apresentação
+                </button>
+                <button id="btnReferences" type="button" class="px-3 py-1.5 border border-ink bg-ink text-paper hover:bg-zinc-800 text-[11px] font-mono uppercase tracking-wider transition">
+                    Referências &amp; Física
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Principal: Barra Lateral Esquerda Compacta + Palco Central + Inspetores Direitos -->
+    <div id="mainLayout" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3.5 flex flex-col lg:flex-row gap-3.5 items-stretch">
+
+        <!-- 1. BARRA LATERAL ESQUERDA COMPACTA (~228px): Seletor de Materiais + Presets de Aula -->
+        <aside class="w-full lg:w-[232px] shrink-0 flex flex-col gap-3">
+            <!-- Lista Densa de Materiais -->
+            <div class="border border-ink bg-paper">
+                <div class="px-3 py-2 border-b border-ink bg-surface flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-ink">Materiais (6)</span>
+                    <span class="text-[10px] font-mono text-zinc-500">Valência</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 divide-y divide-line">
+                    <!-- 01. Cobre -->
+                    <button type="button" data-material="copper" class="mat-tab active px-2.5 py-2 text-left transition bg-ink text-paper flex items-center justify-between gap-2 border-r lg:border-r-0 border-line">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono font-bold text-xs w-7 h-7 border border-current flex items-center justify-center shrink-0">Cu</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-xs truncate">Cobre</div>
+                                <div class="text-[10px] font-mono opacity-80 truncate">Condutor • N(1)</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono px-1 py-0.5 border border-current shrink-0">mV/m</span>
+                    </button>
+
+                    <!-- 02. Ouro -->
+                    <button type="button" data-material="gold" class="mat-tab px-2.5 py-2 text-left transition bg-paper text-ink hover:bg-subtle flex items-center justify-between gap-2 border-r lg:border-r-0 border-line">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono font-bold text-xs w-7 h-7 border border-line flex items-center justify-center shrink-0">Au</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-xs truncate">Ouro</div>
+                                <div class="text-[10px] font-mono text-zinc-500 truncate">Condutor • P(1)</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono px-1 py-0.5 border border-line text-zinc-500 shrink-0">mV/m</span>
+                    </button>
+
+                    <!-- 03. Silício -->
+                    <button type="button" data-material="silicon" class="mat-tab px-2.5 py-2 text-left transition bg-paper text-ink hover:bg-subtle flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono font-bold text-xs w-7 h-7 border border-line flex items-center justify-center shrink-0">Si</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-xs truncate">Silício</div>
+                                <div class="text-[10px] font-mono text-zinc-500 truncate">Semicond. • M(4)</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono px-1 py-0.5 border border-line text-zinc-500 shrink-0">V/m</span>
+                    </button>
+
+                    <!-- 04. Germânio -->
+                    <button type="button" data-material="germanium" class="mat-tab px-2.5 py-2 text-left transition bg-paper text-ink hover:bg-subtle flex items-center justify-between gap-2 border-r lg:border-r-0 border-line">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono font-bold text-xs w-7 h-7 border border-line flex items-center justify-center shrink-0">Ge</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-xs truncate">Germânio</div>
+                                <div class="text-[10px] font-mono text-zinc-500 truncate">Semicond. • N(4)</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono px-1 py-0.5 border border-line text-zinc-500 shrink-0">V/m</span>
+                    </button>
+
+                    <!-- 05. Ar Seco -->
+                    <button type="button" data-material="air" class="mat-tab px-2.5 py-2 text-left transition bg-paper text-ink hover:bg-subtle flex items-center justify-between gap-2 border-r lg:border-r-0 border-line">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono font-bold text-[11px] w-7 h-7 border border-line flex items-center justify-center shrink-0">Ar</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-xs truncate">Ar Seco</div>
+                                <div class="text-[10px] font-mono text-zinc-500 truncate">Isolante • N₂/O₂</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono px-1 py-0.5 border border-line text-zinc-500 shrink-0">kV/mm</span>
+                    </button>
+
+                    <!-- 06. Polietileno -->
+                    <button type="button" data-material="polyethylene" class="mat-tab px-2.5 py-2 text-left transition bg-paper text-ink hover:bg-subtle flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono font-bold text-[11px] w-7 h-7 border border-line flex items-center justify-center shrink-0">PE</span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-xs truncate">Polietileno</div>
+                                <div class="text-[10px] font-mono text-zinc-500 truncate">Isolante • Octeto</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-mono px-1 py-0.5 border border-line text-zinc-500 shrink-0">kV/mm</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Presets Rápidos de Bancada Didática -->
+            <div class="border border-ink bg-paper p-2.5 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between border-b border-line pb-1.5">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-ink">Cenários de Aula</span>
+                    <span class="text-[9px] font-mono text-zinc-400">1-Clique</span>
+                </div>
+
+                <button type="button" data-preset="bench_low" class="preset-btn w-full px-2 py-1.5 text-left border border-line bg-paper hover:border-ink transition">
+                    <div class="font-mono text-[10px] font-bold text-ink">1. Baixa Tensão (50 mV/m)</div>
+                    <div class="text-[10px] text-zinc-500 leading-tight">Condução plena em metais; nula em isolantes</div>
+                </button>
+
+                <button type="button" data-preset="semi_room" class="preset-btn w-full px-2 py-1.5 text-left border border-line bg-paper hover:border-ink transition">
+                    <div class="font-mono text-[10px] font-bold text-ink">2. Eletrônica (500 V/m)</div>
+                    <div class="text-[10px] text-zinc-500 leading-tight">Arraste de pares e⁻/h⁺ em Si e Ge</div>
+                </button>
+
+                <button type="button" data-preset="high_voltage" class="preset-btn w-full px-2 py-1.5 text-left border border-line bg-paper hover:border-ink transition">
+                    <div class="font-mono text-[10px] font-bold text-ink">3. Alta Tensão (3,5 kV/mm)</div>
+                    <div class="text-[10px] text-zinc-500 leading-tight">Rompe o Ar Seco; Polietileno resiste</div>
+                </button>
+
+                <button type="button" data-preset="zero_kelvin" class="preset-btn w-full px-2 py-1.5 text-left border border-line bg-paper hover:border-ink transition">
+                    <div class="font-mono text-[10px] font-bold text-ink">4. Semicondutor intrínseco (0 K)</div>
+                    <div class="text-[10px] text-zinc-500 leading-tight">Sem portadores térmicos livres no modelo</div>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. PALCO PRINCIPAL CENTRAL (Flex-1): Canvas Atômico Máximo + Análise + Telemetria -->
+        <section class="flex-1 min-w-0 flex flex-col gap-3">
+            <!-- Quadro Principal da Rede Cristalina / Gás -->
+            <div class="border border-ink bg-paper flex flex-col">
+                <!-- Barra Superior de Status e Legenda -->
+                <div class="px-3.5 py-2 border-b border-line bg-surface flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono uppercase text-[10px] text-zinc-500">Regime:</span>
+                        <span id="statusBadge" class="font-mono font-semibold text-[11px] px-2 py-0.5 border border-ink bg-paper text-ink">
+                            Condução Metálica Ôhmica (Cu)
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 text-[10px] font-mono text-zinc-600">
+                        <span class="flex items-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-ink inline-block"></span> Núcleo (+Z)
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-zinc-400 inline-block"></span> Camadas Internas
+                        </span>
+                        <span class="flex items-center gap-1 text-valence font-semibold">
+                            <span class="w-2.5 h-2.5 rounded-full bg-valence inline-block"></span> Elétron de Valência (e⁻)
+                        </span>
+                        <span id="legendHole" class="hidden items-center gap-1 text-ink">
+                            <span class="w-2.5 h-2.5 rounded-full border-[1.5px] border-dashed border-ink inline-block"></span> Lacuna (h⁺)
+                        </span>
+                        <span id="legendIon" class="hidden items-center gap-1 text-rupture">
+                            <span class="w-2.5 h-2.5 rounded-full border-[1.5px] border-rupture inline-block"></span> Íon Positivo (N₂⁺/O₂⁺)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Canvas Interativo com Altura Ampliada -->
+                <div id="canvasWrapper" class="relative w-full h-[430px] sm:h-[495px] lab-grid select-none cursor-crosshair">
+                    <canvas id="atomCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- Indicador Térmico no canto superior esquerdo -->
+                    <div class="absolute top-2.5 left-12 bg-paper/95 border border-line px-2.5 py-1 text-[10px] font-mono text-ink pointer-events-none flex items-center gap-2">
+                        <span id="canvasTempReadout" class="font-bold">T = 293,15 K (20,00 °C)</span>
+                        <span class="text-zinc-400">|</span>
+                        <span id="canvasThermalSpeed" class="text-zinc-600">Modelo esquemático — elétrons não são órbitas clássicas</span>
+                    </div>
+
+                    <div id="presentationBadge" class="absolute top-2.5 right-3 bg-ink/90 text-paper border border-paper/30 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider pointer-events-none">
+                        Modo apresentação · Modelo esquemático
+                    </div>
+
+                    <!-- Dica de inspeção -->
+                    <div class="absolute bottom-2 right-12 bg-paper/95 border border-line px-2 py-0.5 text-[10px] font-mono text-zinc-500 pointer-events-none">
+                        Clique em um átomo/molécula para inspecionar camadas
+                    </div>
+
+                    <!-- Alerta de Ruptura Dielétrica / Corona / Arco -->
+                    <div id="breakdownBanner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 bg-paper border-2 border-rupture text-rupture px-3.5 py-1.5 shadow-sm flex items-center gap-2 pointer-events-none max-w-[88%]">
+                        <span class="font-mono font-bold text-sm">!</span>
+                        <div class="text-[11px] font-mono">
+                            <strong id="breakdownTitle" class="uppercase block">Perfuração da Camada Gasosa (Arco Disruptivo)</strong>
+                            <span id="breakdownDesc" class="text-zinc-700">Campo elétrico superou a rigidez dielétrica de 3,0 kV/mm (3×10⁶ V/m).</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota Didática Contextual -->
+                <div class="px-3.5 py-2.5 border-t border-line bg-surface flex items-start gap-2.5">
+                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 border border-ink bg-paper shrink-0 mt-0.5">FÍSICA</span>
+                    <p id="pedagogicalNote" class="text-xs text-zinc-800 leading-relaxed">
+                        <strong>Cobre (Cu, Z = 29):</strong> Camadas internas <b>K(2), L(8), M(18)</b> completas e <b>1 elétron de condução por átomo</b> como aproximação. A densidade de portadores é cerca de <b>8,5 × 10<sup>28</sup> m<sup>−3</sup></b>. Com <b>E = 50 mV/m (0,050 V/m)</b> e σ ≈ 6,0 × 10<sup>7</sup> S/m, o modelo ôhmico estima <b>J = σE ≈ 3,0 MA/m²</b>. A velocidade média de deriva dos elétrons é pequena, cerca de <b>0,22 mm/s</b>, e aponta contra o campo: <i>v</i><sub>d</sub> = −μ<sub>e</sub><i>E</i>. No cobre, os elétrons mantêm movimento quântico mesmo a 0 K; temperatura zero elimina a energia térmica, não todo movimento eletrônico. As animações são esquemáticas, não trajetórias nem escalas de velocidade reais.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Barra de 4 Grandezas Físicas (Telemetria Realista) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 border border-ink divide-y sm:divide-y-0 sm:divide-x divide-ink bg-paper">
+                <div class="p-3">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">Campo Elétrico (E)</span>
+                    <span id="metricField" class="font-mono text-sm sm:text-base font-bold text-ink mt-0.5 block">50,0 mV/m</span>
+                    <span id="metricFieldSub" class="text-[10px] font-mono text-zinc-400">0,050 V/m</span>
+                </div>
+
+                <div class="p-3">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">Condutividade (σ)</span>
+                    <span id="metricCond" class="font-mono text-sm sm:text-base font-bold text-valence mt-0.5 block">6,00 × 10⁷ S/m</span>
+                    <span id="metricCondSub" class="text-[10px] font-mono text-zinc-400">σ = n · e · μₑ (Tabela 6.1)</span>
+                </div>
+
+                <div class="p-3">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">Dens. Corrente (J = σE)</span>
+                    <span id="metricCurrent" class="font-mono text-sm sm:text-base font-bold text-ink mt-0.5 block">3,00 MA/m²</span>
+                    <span id="metricDrift" class="text-[10px] font-mono text-zinc-400">v<sub>d</sub> = 0,22 mm/s</span>
+                </div>
+
+                <div class="p-3">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">Portadores Livres (n)</span>
+                    <span id="metricCarriers" class="font-mono text-sm sm:text-base font-bold text-ink mt-0.5 block">8,5 × 10²⁸ m⁻³</span>
+                    <span id="metricCarriersSub" class="text-[10px] font-mono text-zinc-400">1e⁻ valência por átomo</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PAINEL DIREITO (~335px): Excitação Elétrica Adaptativa + Temperatura + Raio-X + Bandas -->
+        <aside class="w-full lg:w-[340px] shrink-0 flex flex-col gap-3">
+
+            <!-- Controles de Excitação Elétrica & Temperatura -->
+            <div class="border border-ink bg-paper p-3.5 flex flex-col gap-3.5">
+                <div class="flex items-center justify-between border-b border-line pb-2">
+                    <h2 class="text-[11px] font-mono font-bold uppercase tracking-widest text-ink">
+                        Excitação &amp; Temperatura
+                    </h2>
+                    <button type="button" id="btnScaleMode" class="text-[10px] font-mono px-1.5 py-0.5 border border-ink bg-paper hover:bg-ink hover:text-paper transition" title="Alternar entre escala adaptativa por material (mV/m, V/m, kV/mm) e escala fixa comparativa">
+                        Escala: Auto (mV/m)
+                    </button>
+                </div>
+
+                <!-- Slider 1: Campo Elétrico Aplicado (Calibrado por Regime Físico) -->
+                <div>
+                    <div class="flex justify-between items-baseline mb-0.5">
+                        <label for="sliderField" class="text-xs font-semibold text-ink">
+                            Campo Elétrico (<span class="font-mono">E</span>)
+                        </label>
+                        <span id="valField" class="font-mono text-xs font-bold text-valence">50,0 mV/m</span>
+                    </div>
+                    <input type="range" id="sliderField" class="ion-slider" min="0" max="500" value="50" step="1">
+                    <div class="flex justify-between text-[9.5px] font-mono text-zinc-400 mt-0.5">
+                        <span id="fieldMinLabel">0 mV/m</span>
+                        <span id="fieldMidLabel">250 mV/m</span>
+                        <span id="fieldMaxLabel">500 mV/m</span>
+                    </div>
+
+                    <!-- Polaridade das Placas -->
+                    <div class="grid grid-cols-2 gap-1.5 mt-2">
+                        <button type="button" id="btnPolNormal" class="py-1 px-2 border border-ink bg-ink text-paper font-mono text-[10px] uppercase tracking-wider transition">
+                            Esq (+) &rarr; Dir (−)
+                        </button>
+                        <button type="button" id="btnPolReverse" class="py-1 px-2 border border-line bg-paper text-zinc-600 hover:border-ink font-mono text-[10px] uppercase tracking-wider transition">
+                            Esq (−) &larr; Dir (+)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slider 2: Temperatura Absoluta (0 K a 1000 K) -->
+                <div class="pt-2.5 border-t border-line">
+                    <div class="flex justify-between items-baseline mb-0.5">
+                        <label for="sliderTemp" class="text-xs font-semibold text-ink">
+                            Temperatura (<span class="font-mono">T</span>)
+                        </label>
+                        <span id="valTemp" class="font-mono text-xs font-bold text-ink">293,15 K (20 °C)</span>
+                    </div>
+                    <input type="range" id="sliderTemp" class="ion-slider" min="0" max="1000" value="293.15" step="0.05">
+                    <div class="grid grid-cols-4 gap-1 mt-1.5">
+                        <button type="button" data-temp="0" class="temp-preset py-0.5 px-1 border border-line bg-paper hover:border-ink font-mono text-[10px] text-center transition">
+                            0 K
+                        </button>
+                        <button type="button" data-temp="77" class="temp-preset py-0.5 px-1 border border-line bg-paper hover:border-ink font-mono text-[10px] text-center transition">
+                            77 K
+                        </button>
+                        <button type="button" data-temp="293.15" class="temp-preset py-0.5 px-1 border border-ink bg-ink text-paper font-mono text-[10px] text-center transition">
+                            293 K
+                        </button>
+                        <button type="button" data-temp="650" class="temp-preset py-0.5 px-1 border border-line bg-paper hover:border-ink font-mono text-[10px] text-center transition">
+                            650 K
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtro de Camadas & Vetores -->
+                <div class="pt-2.5 border-t border-line flex flex-col gap-1.5">
+                    <div class="grid grid-cols-2 border border-ink divide-x divide-ink">
+                        <button type="button" id="btnViewAll" class="py-1.5 px-2 bg-ink text-paper font-mono text-[10px] transition">
+                            Todas Camadas
+                        </button>
+                        <button type="button" id="btnViewValence" class="py-1.5 px-2 bg-paper text-ink hover:bg-subtle font-mono text-[10px] transition">
+                            Foco Valência
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-[11px] text-zinc-700">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="chkVectors" checked class="accent-ink w-3.5 h-3.5">
+                            <span>Vetores <b>E</b></span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="chkTrails" checked class="accent-ink w-3.5 h-3.5">
+                            <span>Rastro e⁻</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel: Raio-X das Camadas Eletrônicas (K a P) -->
+            <div class="border border-ink bg-paper p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between border-b border-line pb-1.5">
+                    <h2 class="text-[10px] font-mono font-bold uppercase tracking-widest text-ink">
+                        Raio-X das Camadas (K &rarr; P)
+                    </h2>
+                    <span id="inspectedAtomTag" class="font-mono text-[10px] px-1.5 py-0.5 bg-subtle border border-line text-zinc-700">
+                        Átomo #01
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2.5 items-center">
+                    <div class="col-span-5 h-[126px] border border-line bg-surface">
+                        <canvas id="shellInspectorCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                    <div class="col-span-7 flex flex-col gap-1 text-[10.5px] font-mono">
+                        <div class="flex justify-between border-b border-line pb-1 gap-1">
+                            <span class="text-zinc-500">Espécie:</span>
+                            <strong id="specElement" class="text-ink text-right">Cobre (Cu, Z=29)</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-line pb-1 gap-1">
+                            <span class="text-zinc-500">Camadas:</span>
+                            <strong id="specConfig" class="text-ink text-right">K2 L8 M18 N1</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-line pb-1 gap-1">
+                            <span class="text-zinc-500">Valência:</span>
+                            <strong id="specValence" class="text-valence text-right">N(1) • Livre</strong>
+                        </div>
+                        <div class="flex justify-between gap-1">
+                            <span class="text-zinc-500">Estado:</span>
+                            <strong id="specThermalState" class="text-ink text-right">Deriva Ôhmica</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel: Diagrama de Bandas de Energia (Ev, Ec, Eg) -->
+            <div class="border border-ink bg-paper p-3.5 flex flex-col gap-2 flex-1">
+                <div class="flex items-center justify-between border-b border-line pb-1.5">
+                    <h2 class="text-[10px] font-mono font-bold uppercase tracking-widest text-ink">
+                        Bandas de Energia (E<sub>v</sub>, E<sub>c</sub>, E<sub>g</sub>)
+                    </h2>
+                    <span id="bandGapBadge" class="font-mono text-[10px] px-1.5 py-0.5 border border-ink bg-paper text-ink">
+                        Eg = 0 eV
+                    </span>
+                </div>
+
+                <div class="w-full h-[145px] border border-line bg-surface">
+                    <canvas id="bandCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <p id="bandNote" class="text-[10.5px] text-zinc-600 leading-snug">
+                    No <strong>Cobre</strong>, os níveis 4s (camada N1) sobrepõem-se à Banda de Valência (<b>E<sub>g</sub> = 0 eV</b>).
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal de Verificação Acadêmica & Referências Bibliográficas -->
+    <div id="refModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-paper border-2 border-ink max-w-4xl w-full max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 border-b border-ink flex items-center justify-between bg-surface">
+                <div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">IonNaX • Auditoria Científica &amp; Calibração de Escalas</span>
+                    <h3 class="text-base font-bold text-ink">Integridade Acadêmica, Ordens de Grandeza e Bibliografia</h3>
+                </div>
+                <button id="closeModal" type="button" class="w-8 h-8 border border-ink bg-paper hover:bg-ink hover:text-paper font-mono text-sm transition">
+                    &times;
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-zinc-800 leading-relaxed">
+                <div class="border border-ink p-4 bg-surface">
+                    <h4 class="font-mono font-bold text-xs uppercase tracking-wider text-ink mb-1.5">
+                        1. Por que Metais usam mV/m, Semicondutores usam V/m e Isolantes usam kV/mm?
+                    </h4>
+                    <p class="text-xs text-zinc-700">
+                        Pela forma local da lei de Ohm, <strong>J = σE</strong>, e pelo modelo de deriva, <strong>v<sub>d</sub> = −μ<sub>e</sub>E</strong> para elétrons. A alta densidade de portadores contribui para a condutividade metálica; ela não determina sozinha a corrente, que também depende da mobilidade e do campo aplicado.
+                        <br>• <strong>Metais (cobre σ ≈ 6,0 × 10<sup>7</sup> S/m; ouro σ ≈ 4,3 × 10<sup>7</sup> S/m):</strong> Para o cobre, usando n ≈ 8,5 × 10<sup>28</sup> m<sup>−3</sup> como estimativa de portadores, E = 50 mV/m (0,050 V/m) resulta em J ≈ 3,0 MA/m² no modelo ôhmico. A deriva média calculada é apenas ≈ 0,22 mm/s; corrente alta por unidade de área não significa que os elétrons se movam rapidamente. O aquecimento real depende também da geometria, da dissipação térmica e do tempo de aplicação do campo.
+                        <br>• <strong>Semicondutores intrínsecos (silício e germânio):</strong> A 300 K, o modelo usa n<sub>i</sub> ≈ 1,5 × 10<sup>16</sup> m<sup>−3</sup> para Si, cerca de 5,7 × 10<sup>12</sup> vezes menos que a estimativa de portadores do cobre. A dependência térmica é uma aproximação com band gap fixo e mobilidade constante; não inclui dopagem, defeitos ou variação real da mobilidade. Os campos exibidos são uma escala visual didática, não um requisito universal.
+                        <br>• <strong>Isolantes / Dielétricos (Ar Seco e Polietileno):</strong> Têm poucos portadores livres em condições usuais, mas a densidade não é exatamente nula. Os limiares exibidos são referências didáticas; a ruptura real depende de pressão, temperatura, umidade, geometria e defeitos do material.
+                    </p>
+                </div>
+
+                <div class="border border-line p-4 bg-surface">
+                    <h4 class="font-mono font-bold text-xs uppercase tracking-wider text-ink mb-1.5">
+                        2. Comportamento Termodinâmico de 0 K (-273,15 °C) até 1000 K
+                    </h4>
+                    <p class="text-xs text-zinc-700">
+                        Em <strong>0 K (−273,15 °C)</strong>, elétrons não param de existir nem de apresentar movimento quântico. Em um semicondutor intrínseco ideal, a banda de condução fica sem portadores térmicos e a banda de valência permanece ocupada; elétrons ligados continuam presentes. O modelo representa esse limite como corrente intrínseca nula, sem incluir dopantes, defeitos, tunelamento ou condução induzida por campo. Em metais, a resistividade residual depende de impurezas e defeitos; o patamar de baixa temperatura desta simulação é uma aproximação didática, não uma previsão universal.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-mono font-bold text-xs uppercase tracking-wider text-ink mb-2">
+                        Referências Bibliográficas Consultadas:
+                    </h4>
+                    <ul class="space-y-1.5 text-xs font-mono text-zinc-700 border border-line p-3.5 bg-surface">
+                        <li>• <strong>LUNA, Aelfo Marques.</strong> <em>Materiais de Engenharia Elétrica — Vol. I</em> (Cap. V: Propriedades Térmicas; Cap. VI: Resistividade dos Metais, Tab. 6.1; Cap. XII: Dielétricos Gasosos, Efeito Corona).</li>
+                        <li>• <strong>ASSIS, André Koch Torres.</strong> <em>Eletrodinâmica e Eletrostática Experimental</em> (Condutores e Isolantes sob baixa tensão e Rigidez Dielétrica do Ar Seco = 3×10⁶ V/m).</li>
+                        <li>• <strong>HALLIDAY, D.; RESNICK, R.; WALKER, J.</strong> <em>Fundamentos de Física — Vol. 3: Eletromagnetismo</em> (Modelo de Drude, Velocidade de Deriva e Resistividade).</li>
+                        <li>• <strong>BOYLESTAD, Robert L.; NASHELSKY, Louis.</strong> <em>Dispositivos Eletrônicos e Teoria de Circuitos</em> (Estrutura Atômica do Si e Ge, Ligações Covalentes e Lacunas).</li>
+                        <li>• <strong>KITTEL, Charles.</strong> <em>Introdução à Física do Estado Sólido</em>. / <strong>ASHCROFT, N. W.; MERMIN, N. D.</strong> <em>Solid State Physics</em>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 border-t border-ink bg-surface flex justify-end">
+                <button id="closeModalBtn" type="button" class="px-4 py-1.5 border border-ink bg-ink text-paper text-xs font-mono uppercase tracking-wider hover:bg-zinc-800 transition">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // =========================================================================
+            // 1. ANIMAÇÃO VETORIAL OFICIAL IONNAX (CÓDIGO EXATO DE IonNaX_animacao-v3_3.html)
+            // =========================================================================
+            (function initIonNaXLogo() {
+                const T = {
+                    iType: 0.5, iTypeEnd: 0.6,
+                    oType: 1.3, oTypeEnd: 1.4,
+                    thirdStart: 2.50, thirdEnd: 3.50,
+                    lock: 3.60, fadeDur: 0.4
+                };
+                const SPOOL = [
+                    { start: 1.50, dur: 1.70 },
+                    { start: 1.50, dur: 1.80 }
+                ];
+
+                const THIRD_WAVE_D = "M394.00 218.86 C398.57 219.49 403.14 217.94 407.71 214.37 C412.29 210.80 416.86 205.22 421.43 198.24 C426.00 191.26 430.57 182.90 435.14 174.06 C439.71 165.23 444.29 155.94 448.86 147.21 C453.43 138.48 458.00 130.32 462.57 123.64 C467.14 116.95 471.71 111.74 476.29 108.59 C480.86 105.43 485.43 104.33 490.00 105.40";
+                const THIRD_SAMPLES = 120;
+
+                const CABLES = [
+                    { d: "M186.60 183.00 L186.60 181.90 L186.60 180.80 L186.60 179.70 L186.60 178.60 L186.60 177.50 L186.60 176.40 L186.60 175.30 L186.60 174.20 L186.60 173.10 L186.60 172.00 L186.60 170.90 L186.60 169.80 L186.60 168.70 L186.60 167.60 L186.60 166.50 L186.60 165.40 L186.60 164.30 L186.60 163.20 L186.60 162.10 L186.60 161.00 L186.60 159.90 L186.60 158.80 L186.60 157.70 L186.60 156.60 L186.60 155.50 L186.60 154.40 L186.60 153.30 L186.60 152.20 L186.60 151.10 L186.60 150.00 L186.60 148.90 L186.60 147.80 L186.60 146.70 L186.60 145.60 L186.60 144.50 L186.60 143.40 L186.60 142.30 L186.60 141.20 L186.60 140.10 L186.60 139.00 L186.57 137.29 L186.47 135.58 L186.32 133.88 L186.09 132.18 L185.81 130.49 L185.46 128.82 L185.06 127.17 L184.59 125.53 L184.06 123.91 L183.47 122.32 L182.82 120.75 L182.12 119.21 L181.36 117.70 L180.54 116.22 L179.67 114.78 L178.75 113.37 L177.78 112.01 L176.75 110.68 L175.68 109.40 L174.56 108.17 L173.40 106.98 L172.19 105.85 L170.94 104.76 L169.66 103.73 L168.33 102.75 L166.97 101.82 L165.58 100.96 L164.16 100.15 L162.71 99.40 L161.23 98.72 L159.73 98.09 L158.20 97.53 L156.66 97.04 L155.09 96.60 L153.52 96.24 L151.93 95.94 L150.33 95.70 L148.72 95.53 L147.11 95.43 L145.50 95.40 L143.89 95.43 L142.28 95.53 L140.67 95.70 L139.07 95.94 L137.48 96.24 L135.91 96.60 L134.34 97.04 L132.80 97.53 L131.27 98.09 L129.77 98.72 L128.29 99.40 L126.84 100.15 L125.42 100.96 L124.03 101.82 L122.67 102.75 L121.34 103.73 L120.06 104.76 L118.81 105.85 L117.60 106.98 L116.44 108.17 L115.32 109.40 L114.25 110.68 L113.22 112.01 L112.25 113.37 L111.33 114.78 L110.46 116.22 L109.64 117.70 L108.88 119.21 L108.18 120.75 L107.53 122.32 L106.94 123.91 L106.41 125.53 L105.94 127.17 L105.54 128.82 L105.19 130.49 L104.91 132.18 L104.68 133.88 L104.53 135.58 L104.43 137.29 L104.40 139.00 L104.40 140.10 L104.40 141.20 L104.40 142.30 L104.40 143.40 L104.40 144.50 L104.40 145.60 L104.40 146.70 L104.40 147.80 L104.40 148.90 L104.40 150.00 L104.40 151.10 L104.40 152.20 L104.40 153.30 L104.40 154.40 L104.40 155.50 L104.40 156.60 L104.40 157.70 L104.40 158.80 L104.40 159.90 L104.40 161.00 L104.40 162.10 L104.40 163.20 L104.40 164.30 L104.40 165.40 L104.40 166.50 L104.40 167.60 L104.40 168.70 L104.40 169.80 L104.40 170.90 L104.40 172.00 L104.40 173.10 L104.40 174.20 L104.40 175.30 L104.40 176.40 L104.40 177.50 L104.40 178.60 L104.40 179.70 L104.40 180.80 L104.40 181.90 L104.40 183.00 L104.43 184.67 L104.53 186.34 L104.68 188.01 L104.91 189.66 L105.19 191.31 L105.54 192.94 L105.94 194.56 L106.41 196.16 L106.94 197.74 L107.53 199.30 L108.18 200.83 L108.88 202.34 L109.64 203.82 L110.46 205.26 L111.33 206.67 L112.25 208.04 L113.22 209.37 L114.25 210.67 L115.32 211.92 L116.44 213.12 L117.60 214.28 L118.81 215.39 L120.06 216.45 L121.34 217.46 L122.67 218.42 L124.03 219.32 L125.42 220.17 L126.84 220.96 L128.29 221.69 L129.77 222.36 L131.27 222.97 L132.80 223.52 L134.34 224.00 L135.91 224.42 L137.48 224.78 L139.07 225.08 L140.67 225.30 L142.28 225.47 L143.89 225.57 L145.50 225.60 L147.11 225.57 L148.72 225.47 L150.33 225.30 L151.93 225.08 L153.52 224.78 L155.09 224.42 L156.66 224.00 L158.20 223.52 L159.73 222.97 L161.23 222.36 L162.71 221.69 L164.16 220.96 L165.58 220.17 L166.97 219.32 L168.33 218.42 L169.66 217.46 L170.94 216.45 L172.19 215.39 L173.40 214.28 L174.56 213.12 L175.68 211.92 L176.75 210.67 L177.78 209.37 L178.75 208.04 L179.67 206.67 L180.54 205.26 L181.36 203.82 L182.12 202.34 L182.82 200.83 L183.47 199.30 L184.06 197.74 L184.59 196.16 L185.06 194.56 L185.46 192.94 L185.81 191.31 L186.09 189.66 L186.32 188.01 L186.47 186.34 L186.57 184.67 L186.60 183.00 L186.55 182.29 L186.38 181.57 L186.10 180.83 L185.72 180.08 L185.25 179.32 L184.70 178.55 L184.07 177.77 L183.37 176.99 L182.62 176.21 L181.82 175.42 L180.99 174.63 L180.13 173.85 L179.24 173.07 L178.35 172.29 L177.45 171.52 L176.57 170.76 L175.69 170.01 L174.85 169.27 L174.04 168.55 L173.27 167.84 L172.56 167.15 L171.90 166.48 L171.32 165.83 L170.82 165.20 L170.41 164.59 L170.09 164.02 L169.89 163.47 L169.80 162.95 L169.83 162.46 L170.00 162.00 C174.85 153.09 179.70 144.18 184.55 136.38 C189.39 128.57 194.24 121.89 199.09 117.14 C203.94 112.39 208.79 109.59 213.64 109.09 C218.48 108.58 223.33 110.36 228.18 114.22 C233.03 118.08 237.88 124.01 242.73 131.27 C247.58 138.53 252.42 147.12 257.27 155.98 C262.12 164.83 266.97 173.94 271.82 182.19 C276.67 190.43 281.52 197.79 286.36 203.36 C291.21 208.94 296.06 212.71 300.91 214.23 C305.76 215.74 310.61 215.00 315.45 212.07 C320.30 209.15 325.15 204.07 330.00 197.44 C334.85 190.81 339.70 182.65 344.55 173.97 C349.39 165.28 354.24 156.09 359.09 147.51 C363.94 138.94 368.79 131.00 373.64 124.67 C378.48 118.34 383.33 113.64 388.18 111.13 C393.03 108.63 397.88 108.33 402.73 110.28 C407.58 112.22 412.42 116.40 417.27 122.31 C422.12 128.22 426.97 135.84 431.82 144.24 C436.67 152.64 441.52 161.80 446.36 170.60 C451.21 179.39 456.06 187.81 460.91 194.81 C465.76 201.81 470.61 207.38 475.45 210.84 C480.30 214.31 485.15 215.65 490.00 214.70", pre: 380.24, d0: 352.54 },
+                    { d: "M106.60 183.00 L106.63 184.59 L106.72 186.17 L106.87 187.75 L107.08 189.32 L107.35 190.88 L107.67 192.43 L108.06 193.97 L108.50 195.48 L109.00 196.98 L109.56 198.46 L110.17 199.91 L110.84 201.34 L111.56 202.74 L112.33 204.11 L113.16 205.45 L114.03 206.75 L114.95 208.01 L115.92 209.24 L116.93 210.42 L117.99 211.57 L119.09 212.67 L120.24 213.72 L121.42 214.73 L122.64 215.68 L123.89 216.59 L125.17 217.45 L126.49 218.25 L127.84 219.00 L129.21 219.69 L130.61 220.32 L132.04 220.90 L133.48 221.42 L134.94 221.88 L136.42 222.28 L137.91 222.62 L139.41 222.90 L140.93 223.12 L142.45 223.28 L143.97 223.37 L145.50 223.40 L147.03 223.37 L148.55 223.28 L150.07 223.12 L151.59 222.90 L153.09 222.62 L154.58 222.28 L156.06 221.88 L157.52 221.42 L158.96 220.90 L160.39 220.32 L161.79 219.69 L163.16 219.00 L164.51 218.25 L165.83 217.45 L167.11 216.59 L168.36 215.68 L169.58 214.73 L170.76 213.72 L171.91 212.67 L173.01 211.57 L174.07 210.42 L175.08 209.24 L176.05 208.01 L176.97 206.75 L177.84 205.45 L178.67 204.11 L179.44 202.74 L180.16 201.34 L180.83 199.91 L181.44 198.46 L182.00 196.98 L182.50 195.48 L182.94 193.97 L183.33 192.43 L183.65 190.88 L183.92 189.32 L184.13 187.75 L184.28 186.17 L184.37 184.59 L184.40 183.00 L184.40 181.90 L184.40 180.80 L184.40 179.70 L184.40 178.60 L184.40 177.50 L184.40 176.40 L184.40 175.30 L184.40 174.20 L184.40 173.10 L184.40 172.00 L184.40 170.90 L184.40 169.80 L184.40 168.70 L184.40 167.60 L184.40 166.50 L184.40 165.40 L184.40 164.30 L184.40 163.20 L184.40 162.10 L184.40 161.00 L184.40 159.90 L184.40 158.80 L184.40 157.70 L184.40 156.60 L184.40 155.50 L184.40 154.40 L184.40 153.30 L184.40 152.20 L184.40 151.10 L184.40 150.00 L184.40 148.90 L184.40 147.80 L184.40 146.70 L184.40 145.60 L184.40 144.50 L184.40 143.40 L184.40 142.30 L184.40 141.20 L184.40 140.10 L184.40 139.00 L184.37 137.37 L184.28 135.75 L184.13 134.13 L183.92 132.52 L183.65 130.92 L183.33 129.34 L182.94 127.76 L182.50 126.21 L182.00 124.67 L181.44 123.16 L180.83 121.67 L180.16 120.20 L179.44 118.77 L178.67 117.37 L177.84 116.00 L176.97 114.67 L176.05 113.37 L175.08 112.11 L174.07 110.90 L173.01 109.73 L171.91 108.60 L170.76 107.52 L169.58 106.49 L168.36 105.51 L167.11 104.58 L165.83 103.70 L164.51 102.88 L163.16 102.11 L161.79 101.40 L160.39 100.75 L158.96 100.16 L157.52 99.63 L156.06 99.15 L154.58 98.74 L153.09 98.40 L151.59 98.11 L150.07 97.89 L148.55 97.73 L147.03 97.63 L145.50 97.60 L143.97 97.63 L142.45 97.73 L140.93 97.89 L139.41 98.11 L137.91 98.40 L136.42 98.74 L134.94 99.15 L133.48 99.63 L132.04 100.16 L130.61 100.75 L129.21 101.40 L127.84 102.11 L126.49 102.88 L125.17 103.70 L123.89 104.58 L122.64 105.51 L121.42 106.49 L120.24 107.52 L119.09 108.60 L117.99 109.73 L116.93 110.90 L115.92 112.11 L114.95 113.37 L114.03 114.67 L113.16 116.00 L112.33 117.37 L111.56 118.77 L110.84 120.20 L110.17 121.67 L109.56 123.16 L109.00 124.67 L108.50 126.21 L108.06 127.76 L107.67 129.34 L107.35 130.92 L107.08 132.52 L106.87 134.13 L106.72 135.75 L106.63 137.37 L106.60 139.00 L106.60 140.10 L106.60 141.20 L106.60 142.30 L106.60 143.40 L106.60 144.50 L106.60 145.60 L106.60 146.70 L106.60 147.80 L106.60 148.90 L106.60 150.00 L106.60 151.10 L106.60 152.20 L106.60 153.30 L106.60 154.40 L106.60 155.50 L106.60 156.60 L106.60 157.70 L106.60 158.80 L106.60 159.90 L106.60 161.00 L106.60 162.10 L106.60 163.20 L106.60 164.30 L106.60 165.40 L106.60 166.50 L106.60 167.60 L106.60 168.70 L106.60 169.80 L106.60 170.90 L106.60 172.00 L106.60 173.10 L106.60 174.20 L106.60 175.30 L106.60 176.40 L106.60 177.50 L106.60 178.60 L106.60 179.70 L106.60 180.80 L106.60 181.90 L106.60 183.00 L106.70 184.39 L106.98 185.74 L107.43 187.07 L108.05 188.37 L108.83 189.64 L109.74 190.87 L110.79 192.07 L111.95 193.24 L113.23 194.36 L114.60 195.46 L116.07 196.51 L117.60 197.53 L119.21 198.50 L120.87 199.44 L122.57 200.33 L124.30 201.18 L126.06 201.98 L127.83 202.74 L129.60 203.45 L131.36 204.11 L133.10 204.73 L134.81 205.29 L136.47 205.81 L138.08 206.27 L139.63 206.68 L141.10 207.04 L142.48 207.34 L143.76 207.58 L144.94 207.77 L146.00 207.90 C150.96 212.46 155.93 214.93 160.89 215.00 C165.85 215.06 170.81 212.72 175.78 208.27 C180.74 203.82 185.70 197.27 190.67 189.47 C195.63 181.66 200.59 172.62 205.56 163.50 C210.52 154.38 215.48 145.20 220.44 137.14 C225.41 129.08 230.37 122.16 235.33 117.27 C240.30 112.37 245.26 109.52 250.22 109.06 C255.19 108.61 260.15 110.57 265.11 114.68 C270.07 118.79 275.04 125.04 280.00 132.64 C284.96 140.23 289.93 149.16 294.89 158.26 C299.85 167.36 304.81 176.62 309.78 184.86 C314.74 193.09 319.70 200.27 324.67 205.49 C329.63 210.71 334.59 213.94 339.56 214.78 C344.52 215.61 349.48 214.05 354.44 210.29 C359.41 206.53 364.37 200.58 369.33 193.21 C374.30 185.83 379.26 177.05 384.22 167.98 C389.19 158.91 394.15 149.58 399.11 141.19 C404.07 132.80 409.04 125.36 414.00 119.83", pre: 388.14, d0: 338.72 }
+                ];
+
+                const letterI = document.getElementById("letterI");
+                const letterO = document.getElementById("letterO");
+                const caret = document.getElementById("caret");
+                const caretThirdWave = document.getElementById("caretThirdWave");
+                const cables = document.getElementById("cables");
+                const finalWaves = document.getElementById("finalWaves");
+                const logoTrigger = document.getElementById("logoTrigger");
+
+                [1, 2].forEach((n, i) => {
+                    const el = document.getElementById("cable-" + n);
+                    el.setAttribute("d", CABLES[i].d);
+                    CABLES[i].el = el;
+                    CABLES[i].len = el.getTotalLength();
+                });
+
+                const helperPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                helperPath.setAttribute("d", THIRD_WAVE_D);
+                const thirdLen = helperPath.getTotalLength();
+                const thirdPts = new Array(THIRD_SAMPLES);
+                for (let i = 0; i < THIRD_SAMPLES; i++) {
+                    const pt = helperPath.getPointAtLength((thirdLen * i) / (THIRD_SAMPLES - 1));
+                    thirdPts[i] = [pt.x, pt.y];
+                }
+
+                let raf = 0;
+                const clamp01 = t => Math.max(0, Math.min(1, t));
+                const lerp = (a, b, t) => a + (b - a) * t;
+                const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+                const easeOut = t => { t = clamp01(t); return 1 - (1 - t) * (1 - t); };
+                const easeInOut = t => { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+                const flow = t => { t = clamp01(t); return 0.5 - 0.5 * Math.cos(Math.PI * t); };
+                const blink = t => (t % 0.52) < 0.28 ? 1 : 0;
+
+                function setCable(c, e) {
+                    const tail = e * c.pre;
+                    const len = c.d0 + e * ((c.len - c.pre) - c.d0);
+                    c.el.style.strokeDasharray = len.toFixed(2) + " " + (c.len * 2).toFixed(2);
+                    c.el.style.strokeDashoffset = (-tail).toFixed(2);
+                }
+
+                function updateCaretToThirdWave(t) {
+                    if (t < T.thirdStart) {
+                        caretThirdWave.setAttribute("opacity", "0");
+                        caretThirdWave.setAttribute("d", "");
+                        return false;
+                    }
+                    const p = easeInOut(clamp01((t - T.thirdStart) / (T.thirdEnd - T.thirdStart)));
+                    const cursorX = 197 + 1.1;
+                    const yTop = 103;
+                    const yBot = 219;
+
+                    let d = "";
+                    for (let i = 0; i < THIRD_SAMPLES; i++) {
+                        const frac = i / (THIRD_SAMPLES - 1);
+                        const cy = lerp(yTop, yBot, frac);
+                        const localP = easeInOut(clamp01((p * 1.25) - frac * 0.25));
+                        const x = lerp(cursorX, thirdPts[i][0], localP);
+                        const y = lerp(cy, thirdPts[i][1], localP);
+                        d += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+                    }
+
+                    caretThirdWave.setAttribute("d", d);
+                    caretThirdWave.setAttribute("opacity", "1");
+                    caret.setAttribute("opacity", "0");
+                    return true;
+                }
+
+                function render(t) {
+                    if (t >= T.lock + T.fadeDur) {
+                        cables.style.display = "none";
+                        finalWaves.setAttribute("opacity", "1");
+                        letterO.setAttribute("opacity", "1");
+                        letterO.removeAttribute("transform");
+                        letterI.setAttribute("opacity", "1");
+                        letterI.removeAttribute("transform");
+                        caret.setAttribute("opacity", "0");
+                        updateCaretToThirdWave(T.thirdEnd);
+                        return;
+                    }
+                    cables.style.display = "";
+
+                    if (t < T.iType) {
+                        caret.setAttribute("x", "73");
+                        caret.setAttribute("y", "103");
+                        caret.setAttribute("width", "2.2");
+                        caret.setAttribute("height", "116");
+                        caret.setAttribute("opacity", String(blink(t)));
+                        letterI.setAttribute("opacity", "0");
+                        letterI.removeAttribute("transform");
+                    } else if (t < T.iTypeEnd) {
+                        const k = easeOut((t - T.iType) / (T.iTypeEnd - T.iType));
+                        letterI.setAttribute("opacity", k.toFixed(3));
+                        letterI.setAttribute("transform", "translate(0 " + ((1 - k) * 7).toFixed(2) + ")");
+                        caret.setAttribute("opacity", "0");
+                    } else {
+                        letterI.setAttribute("opacity", "1");
+                        letterI.removeAttribute("transform");
+                    }
+
+                    let oK = 0;
+                    const morphingThird = updateCaretToThirdWave(t);
+                    if (t >= T.iTypeEnd && t < T.oType) {
+                        caret.setAttribute("x", "94");
+                        caret.setAttribute("y", "103");
+                        caret.setAttribute("width", "2.2");
+                        caret.setAttribute("height", "116");
+                        caret.setAttribute("opacity", String(blink(t)));
+                    } else if (t >= T.oType && t < T.oTypeEnd) {
+                        oK = easeOut((t - T.oType) / (T.oTypeEnd - T.oType));
+                        caret.setAttribute("opacity", "0");
+                    } else if (t >= T.oTypeEnd && !morphingThird) {
+                        oK = 1;
+                        caret.setAttribute("x", "197");
+                        caret.setAttribute("y", "103");
+                        caret.setAttribute("width", "2.2");
+                        caret.setAttribute("height", "116");
+                        caret.setAttribute("opacity", String(blink(t)));
+                    } else if (t >= T.oTypeEnd) {
+                        oK = 1;
+                    }
+
+                    const oShift = oK > 0 && oK < 1 ? "translate(0 " + ((1 - oK) * 7).toFixed(2) + ")" : "";
+                    letterO.setAttribute("opacity", oK.toFixed(3));
+                    cables.setAttribute("opacity", oK.toFixed(3));
+                    if (oShift) { letterO.setAttribute("transform", oShift); cables.setAttribute("transform", oShift); }
+                    else { letterO.removeAttribute("transform"); cables.removeAttribute("transform"); }
+
+                    CABLES.forEach((c, i) => {
+                        const s = SPOOL[i];
+                        setCable(c, flow((t - s.start) / s.dur));
+                    });
+
+                    const fading = smooth(T.lock, T.lock + T.fadeDur, t);
+                    if (fading > 0) {
+                        cables.setAttribute("opacity", String(1 - fading));
+                        finalWaves.setAttribute("opacity", fading.toFixed(3));
+                    } else {
+                        finalWaves.setAttribute("opacity", "0");
+                    }
+                }
+
+                function play() {
+                    cancelAnimationFrame(raf);
+                    const t0 = performance.now();
+                    const end = T.lock + T.fadeDur;
+                    const loop = (now) => {
+                        const t = (now - t0) / 1000;
+                        render(t);
+                        if (t < end) raf = requestAnimationFrame(loop);
+                        else render(end);
+                    };
+                    raf = requestAnimationFrame(loop);
+                }
+
+                logoTrigger.addEventListener("click", play);
+                play();
+            })();
+
+            // =========================================================================
+            // 2. ESCALAS DE CAMPO ELÉTRICO CALIBRADAS POR CLASSE FÍSICA
+            // =========================================================================
+            const FIELD_SCALES = {
+                metal: {
+                    unit: 'mV/m',
+                    toVm: 1e-3, // 1 mV/m = 0,001 V/m
+                    min: 0,
+                    max: 500, // 0 a 500 mV/m (0 a 0,5 V/m)
+                    step: 1,
+                    defaultVal: 50, // 50 mV/m -> J = 3,0 MA/m² no Cobre!
+                    minLabel: '0 mV/m',
+                    midLabel: '250 mV/m',
+                    maxLabel: '500 mV/m'
+                },
+                semiconductor: {
+                    unit: 'V/m',
+                    toVm: 1, // 1 V/m = 1 V/m
+                    min: 0,
+                    max: 5000, // 0 a 5000 V/m (0 a 5 V/mm)
+                    step: 10,
+                    defaultVal: 500, // 500 V/m
+                    minLabel: '0 V/m',
+                    midLabel: '2.500 V/m',
+                    maxLabel: '5.000 V/m'
+                },
+                dielectric: {
+                    unit: 'kV/mm',
+                    toVm: 1e6, // 1 kV/mm = 1.000.000 V/m
+                    min: 0,
+                    max: 30, // 0 a 30 kV/mm
+                    step: 0.2,
+                    defaultVal: 0.5, // 0,5 kV/mm (abaixo da ruptura de 3 kV/mm do ar)
+                    minLabel: '0 kV/mm',
+                    midLabel: '15 kV/mm',
+                    maxLabel: '30 kV/mm'
+                },
+                fixed: {
+                    unit: 'kV/mm',
+                    toVm: 1e6,
+                    min: 0,
+                    max: 30,
+                    step: 0.2,
+                    defaultVal: 0.5,
+                    minLabel: '0 kV/mm',
+                    midLabel: '15 kV/mm',
+                    maxLabel: '30 kV/mm'
+                }
+            };
+
+            // =========================================================================
+            // 3. BASE DE DADOS FÍSICA DOS 6 MATERIAIS
+            // =========================================================================
+            const MATERIALS = {
+                copper: {
+                    id: 'copper',
+                    category: 'metal',
+                    scaleType: 'metal',
+                    name: 'Cobre (Cu)',
+                    symbol: 'Cu',
+                    atomicNumber: 29,
+                    configText: 'K2 L8 M18 N1',
+                    valenceLabel: 'N(1) • 1e⁻ livre',
+                    bandGapEv: 0.0,
+                    sigma20: 6.0e7, // Tabela 6.1 (Luna): 6,0 x 10^7 S/m
+                    mobility20: 0.0044, // m²/(V·s)
+                    alpha0: 0.00427,
+                    carrierDensityText: '8,5 × 10²⁸ m⁻³',
+                    shells: [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.25, isValence: false },
+                        { label: 'L', visualCount: 6, realCount: 8, radiusRatio: 0.43, isValence: false },
+                        { label: 'M', visualCount: 10, realCount: 18, radiusRatio: 0.62, isValence: false },
+                        { label: 'N', visualCount: 1, realCount: 1, radiusRatio: 0.94, isValence: true }
+                    ],
+                    note: '<strong>Cobre (Cu, Z = 29):</strong> Camadas internas <b>K(2), L(8), M(18)</b> e aproximadamente <b>1 elétron de condução por átomo</b>. Para n ≈ 8,5 × 10<sup>28</sup> m<sup>−3</sup>, σ ≈ 6,0 × 10<sup>7</sup> S/m e E = <b>50 mV/m (0,050 V/m)</b>, o modelo ôhmico dá J = σE ≈ <b>3,0 MA/m²</b>. A velocidade média de deriva dos elétrons é pequena (≈ <b>0,22 mm/s</b>) e oposta ao campo: v<sub>d</sub> = −μ<sub>e</sub>E.',
+                    bandNote: 'No <strong>Cobre</strong>, os níveis 4s (camada N1) sobrepõem-se à Banda de Valência (<b>E<sub>g</sub> = 0 eV</b>): um campo aplicado produz corrente ôhmica finita; a densidade de corrente tende a zero quando E tende a zero.'
+                },
+                gold: {
+                    id: 'gold',
+                    category: 'metal',
+                    scaleType: 'metal',
+                    name: 'Ouro (Au)',
+                    symbol: 'Au',
+                    atomicNumber: 79,
+                    configText: 'K2 L8 M18 N32 O18 P1',
+                    valenceLabel: 'P(1) • 1e⁻ livre',
+                    bandGapEv: 0.0,
+                    sigma20: 4.3e7, // Tabela 6.1 (Luna): 4,3 x 10^7 S/m
+                    mobility20: 0.0045,
+                    alpha0: 0.00371,
+                    carrierDensityText: '5,9 × 10²⁸ m⁻³',
+                    shells: [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.18, isValence: false },
+                        { label: 'L', visualCount: 4, realCount: 8, radiusRatio: 0.30, isValence: false },
+                        { label: 'M', visualCount: 6, realCount: 18, radiusRatio: 0.43, isValence: false },
+                        { label: 'N', visualCount: 8, realCount: 32, radiusRatio: 0.56, isValence: false },
+                        { label: 'O', visualCount: 6, realCount: 18, radiusRatio: 0.70, isValence: false },
+                        { label: 'P', visualCount: 1, realCount: 1, radiusRatio: 0.95, isValence: true }
+                    ],
+                    note: '<strong>Ouro (Au, Z = 79):</strong> Possui 6 camadas — <b>K(2), L(8), M(18), N(32), O(18)</b> completas e <b>1 elétron na camada de valência P(1)</b>. Assim como o cobre, responde imediatamente a campos na escala de <b>mV/m</b> (σ ≈ 4,3 × 10<sup>7</sup> S/m), com a vantagem de não formar óxidos isolantes na superfície.',
+                    bandNote: 'No <strong>Ouro</strong>, o orbital 6s (camada P1) forma banda semipreenchida (<b>E<sub>g</sub> = 0 eV</b>), garantindo condução ôhmica sob tensões baixíssimas.'
+                },
+                silicon: {
+                    id: 'silicon',
+                    category: 'semiconductor',
+                    scaleType: 'semiconductor',
+                    name: 'Silício (Si)',
+                    symbol: 'Si',
+                    atomicNumber: 14,
+                    configText: 'K2 L8 M4',
+                    valenceLabel: 'M(4) • Covalente',
+                    bandGapEv: 1.12,
+                    mobility20: 0.14, // m²/(V·s)
+                    breakdownVm: 3.0e7, // 30 kV/mm
+                    carrierDensityText: '1,5 × 10¹⁶ m⁻³ (300K)',
+                    shells: [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.32, isValence: false },
+                        { label: 'L', visualCount: 8, realCount: 8, radiusRatio: 0.56, isValence: false },
+                        { label: 'M', visualCount: 4, realCount: 4, radiusRatio: 0.90, isValence: true }
+                    ],
+                    note: '<strong>Silício (Si, Z = 14):</strong> Camadas <b>K(2), L(8)</b> e <b>4 elétrons na camada de valência M(4)</b> em ligações covalentes. A 0 K, no modelo intrínseco ideal, não há portadores térmicos na banda de condução; os elétrons continuam ocupando a banda de valência. A 20 °C (293,15 K), a geração térmica cria pares elétron-lacuna; campos de 100 a 5.000 V/m são usados aqui apenas para dar visibilidade à deriva esquemática.',
+                    bandNote: 'No <strong>Silício</strong>, o Band Gap é <b>E<sub>g</sub> = 1,12 eV</b>. O aquecimento promove elétrons de E<sub>v</sub> para E<sub>c</sub>, criando lacunas h⁺.'
+                },
+                germanium: {
+                    id: 'germanium',
+                    category: 'semiconductor',
+                    scaleType: 'semiconductor',
+                    name: 'Germânio (Ge)',
+                    symbol: 'Ge',
+                    atomicNumber: 32,
+                    configText: 'K2 L8 M18 N4',
+                    valenceLabel: 'N(4) • Covalente',
+                    bandGapEv: 0.67,
+                    mobility20: 0.39, // m²/(V·s)
+                    breakdownVm: 1.0e7, // 10 kV/mm
+                    carrierDensityText: '2,4 × 10¹⁹ m⁻³ (300K)',
+                    shells: [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.24, isValence: false },
+                        { label: 'L', visualCount: 6, realCount: 8, radiusRatio: 0.42, isValence: false },
+                        { label: 'M', visualCount: 10, realCount: 18, radiusRatio: 0.62, isValence: false },
+                        { label: 'N', visualCount: 4, realCount: 4, radiusRatio: 0.92, isValence: true }
+                    ],
+                    note: '<strong>Germânio (Ge, Z = 32):</strong> Camadas <b>K(2), L(8), M(18)</b> e <b>4 elétrons na camada de valência N(4)</b>. Como o Band Gap é menor (<b>E<sub>g</sub> = 0,67 eV</b>), a mesma temperatura ambiente libera ~1.000 vezes mais portadores que no Silício, gerando corrente maior sob o mesmo campo em <b>V/m</b>.',
+                    bandNote: 'No <strong>Germânio</strong>, o Band Gap estreito (<b>E<sub>g</sub> = 0,67 eV</b>) facilita a excitação térmica já a partir de ~120 K.'
+                },
+                air: {
+                    id: 'air',
+                    category: 'gas',
+                    scaleType: 'dielectric',
+                    name: 'Ar Seco (N₂ / O₂)',
+                    symbol: 'N₂/O₂',
+                    atomicNumber: 7,
+                    configText: 'N₂: K2 L5 (×2) | O₂: K2 L6 (×2)',
+                    valenceLabel: 'L(5)+L(5) / L(6)+L(6)',
+                    bandGapEv: 12.1,
+                    coronaVm: 1.8e6, // 1,8 kV/mm
+                    breakdownVm: 3.0e6, // 3,0 kV/mm = 3 x 10^6 V/m
+                    carrierDensityText: '~10⁹ íons/m³ (Fuga)',
+                    shells: [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.36, isValence: false },
+                        { label: 'L', visualCount: 5, realCount: 5, radiusRatio: 0.85, isValence: true }
+                    ],
+                    note: '<strong>Ar Seco (~78% N₂ e ~21% O₂):</strong> Isolante gasoso até sua rigidez dielétrica de <b>3,0 kV/mm (3 × 10<sup>6</sup> V/m)</b> (A. K. T. Assis / Luna Cap. 12). Em tensões baixas (mV/m ou V/m) não há condução; o simulador ilustra regimes de descarga e ruptura com limiares aproximados; corona e ozônio não são determinados apenas pelo campo médio, e a telemetria do gás é qualitativa.',
+                    bandNote: 'No <strong>Ar Seco</strong>, a ionização exige acelerar elétrons residuais no livre caminho médio até atingir <b>3,0 kV/mm</b>.'
+                },
+                polyethylene: {
+                    id: 'polyethylene',
+                    category: 'solid_insulator',
+                    scaleType: 'dielectric',
+                    name: 'Polietileno (C₂H₄)ₙ',
+                    symbol: 'C/H',
+                    atomicNumber: 6,
+                    configText: 'C: K2 L4 (Octeto Covalente)',
+                    valenceLabel: 'L(8) • Octeto Saturado',
+                    bandGapEv: 8.8,
+                    breakdownVm: 2.2e7, // 22 kV/mm
+                    carrierDensityText: '< 10⁴ m⁻³ (Nula)',
+                    shells: [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.36, isValence: false },
+                        { label: 'L', visualCount: 8, realCount: 8, radiusRatio: 0.84, isValence: true }
+                    ],
+                    note: '<strong>Polietileno (C₂H₄)ₙ:</strong> Todos os elétrons da camada de valência L estão fortemente presos em ligações covalentes (octeto saturado). Sob campo elétrico abaixo de <b>22 kV/mm</b> ocorre apenas <strong>polarização dielétrica elástica</strong> (deslocamento da nuvem eletrônica sem condução de corrente).',
+                    bandNote: 'No <strong>Polietileno</strong>, o Band Gap largo (<b>E<sub>g</sub> ≈ 8,8 eV</b>) impede qualquer condução térmica ou por baixa tensão.'
+                }
+            };
+
+            const state = {
+                material: 'copper',
+                autoScale: true, // true = adapta mV/m, V/m ou kV/mm por material; false = escala fixa comparativa em kV/mm
+                fieldVm: 0.050, // Campo elétrico interno sempre armazenado em V/m (SI)! (50 mV/m = 0,050 V/m)
+                polarity: 1,
+                temperature: 293.15,
+                viewMode: 'all',
+                showVectors: true,
+                showTrails: true,
+                paused: false,
+                gasStage: 'none',
+                isBreakdown: false,
+                selectedIdx: 0,
+                entities: [],
+                carriers: [],
+                holes: [],
+                sparks: [],
+                time: 0
+            };
+
+            // Referências DOM
+            const atomCanvas = document.getElementById('atomCanvas');
+            const ctx = atomCanvas.getContext('2d');
+            const canvasWrapper = document.getElementById('canvasWrapper');
+            const inspectorCanvas = document.getElementById('shellInspectorCanvas');
+            const iCtx = inspectorCanvas.getContext('2d');
+            const bandCanvas = document.getElementById('bandCanvas');
+            const bCtx = bandCanvas.getContext('2d');
+
+            const matTabs = document.querySelectorAll('.mat-tab');
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            const btnScaleMode = document.getElementById('btnScaleMode');
+
+            const sliderField = document.getElementById('sliderField');
+            const valField = document.getElementById('valField');
+            const fieldMinLabel = document.getElementById('fieldMinLabel');
+            const fieldMidLabel = document.getElementById('fieldMidLabel');
+            const fieldMaxLabel = document.getElementById('fieldMaxLabel');
+
+            const sliderTemp = document.getElementById('sliderTemp');
+            const valTemp = document.getElementById('valTemp');
+            const tempPresets = document.querySelectorAll('.temp-preset');
+
+            const btnPolNormal = document.getElementById('btnPolNormal');
+            const btnPolReverse = document.getElementById('btnPolReverse');
+            const btnViewAll = document.getElementById('btnViewAll');
+            const btnViewValence = document.getElementById('btnViewValence');
+            const chkVectors = document.getElementById('chkVectors');
+            const chkTrails = document.getElementById('chkTrails');
+
+            const btnPause = document.getElementById('btnPause');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const pauseLabel = document.getElementById('pauseLabel');
+            const btnStep = document.getElementById('btnStep');
+            const btnReset = document.getElementById('btnReset');
+            const btnPresentation = document.getElementById('btnPresentation');
+
+            const statusBadge = document.getElementById('statusBadge');
+            const breakdownBanner = document.getElementById('breakdownBanner');
+            const breakdownTitle = document.getElementById('breakdownTitle');
+            const breakdownDesc = document.getElementById('breakdownDesc');
+            const pedagogicalNote = document.getElementById('pedagogicalNote');
+            const bandNote = document.getElementById('bandNote');
+            const bandGapBadge = document.getElementById('bandGapBadge');
+            const legendHole = document.getElementById('legendHole');
+            const legendIon = document.getElementById('legendIon');
+
+            const canvasTempReadout = document.getElementById('canvasTempReadout');
+            const canvasThermalSpeed = document.getElementById('canvasThermalSpeed');
+
+            const metricField = document.getElementById('metricField');
+            const metricFieldSub = document.getElementById('metricFieldSub');
+            const metricCond = document.getElementById('metricCond');
+            const metricCondSub = document.getElementById('metricCondSub');
+            const metricCurrent = document.getElementById('metricCurrent');
+            const metricDrift = document.getElementById('metricDrift');
+            const metricCarriers = document.getElementById('metricCarriers');
+            const metricCarriersSub = document.getElementById('metricCarriersSub');
+
+            const inspectedAtomTag = document.getElementById('inspectedAtomTag');
+            const specElement = document.getElementById('specElement');
+            const specConfig = document.getElementById('specConfig');
+            const specValence = document.getElementById('specValence');
+            const specThermalState = document.getElementById('specThermalState');
+
+            // Modal
+            const refModal = document.getElementById('refModal');
+            document.getElementById('btnReferences').addEventListener('click', () => refModal.classList.remove('hidden'));
+            document.getElementById('closeModal').addEventListener('click', () => refModal.classList.add('hidden'));
+            document.getElementById('closeModalBtn').addEventListener('click', () => refModal.classList.add('hidden'));
+            refModal.addEventListener('click', (e) => { if (e.target === refModal) refModal.classList.add('hidden'); });
+
+            // =========================================================================
+            // 4. SINCRONIZAÇÃO DA ESCALA DE CAMPO ELÉTRICO POR MATERIAL
+            // =========================================================================
+            function getActiveScale() {
+                if (!state.autoScale) return FIELD_SCALES.fixed;
+                const mat = MATERIALS[state.material];
+                return FIELD_SCALES[mat.scaleType];
+            }
+
+            function configureFieldSlider(useDefault = true) {
+                const scale = getActiveScale();
+                sliderField.min = scale.min;
+                sliderField.max = scale.max;
+                sliderField.step = scale.step;
+
+                fieldMinLabel.textContent = scale.minLabel;
+                fieldMidLabel.textContent = scale.midLabel;
+                fieldMaxLabel.textContent = scale.maxLabel;
+                btnScaleMode.textContent = state.autoScale ? `Escala: Auto (${scale.unit})` : 'Escala: Fixa (kV/mm)';
+
+                if (useDefault) {
+                    sliderField.value = scale.defaultVal;
+                    state.fieldVm = scale.defaultVal * scale.toVm;
+                } else {
+                    const converted = Math.min(scale.max, Math.max(scale.min, state.fieldVm / scale.toVm));
+                    sliderField.value = converted;
+                    state.fieldVm = converted * scale.toVm;
+                }
+            }
+
+            function formatFieldSI(E_Vm) {
+                if (E_Vm === 0) return { main: '0,00 mV/m', sub: '0,00 V/m' };
+                if (E_Vm < 1) {
+                    return {
+                        main: `${(E_Vm * 1000).toFixed(1).replace('.', ',')} mV/m`,
+                        sub: `${E_Vm.toFixed(4).replace('.', ',')} V/m`
+                    };
+                }
+                if (E_Vm < 1e4) {
+                    return {
+                        main: `${E_Vm.toFixed(0)} V/m`,
+                        sub: `${(E_Vm / 1e3).toFixed(3).replace('.', ',')} kV/m`
+                    };
+                }
+                return {
+                    main: `${(E_Vm / 1e6).toFixed(2).replace('.', ',')} kV/mm`,
+                    sub: `${(E_Vm / 1e6).toFixed(2).replace('.', ',')} × 10⁶ V/m`
+                };
+            }
+
+            // =========================================================================
+            // 5. DIMENSIONAMENTO RESPONSIVO DOS CANVAS
+            // =========================================================================
+            let W = 800, H = 470;
+            const plateMargin = 42;
+
+            function resizeAll() {
+                const dpr = window.devicePixelRatio || 1;
+
+                const rect = canvasWrapper.getBoundingClientRect();
+                W = rect.width;
+                H = rect.height;
+                atomCanvas.width = W * dpr;
+                atomCanvas.height = H * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const iRect = inspectorCanvas.parentElement.getBoundingClientRect();
+                inspectorCanvas.width = iRect.width * dpr;
+                inspectorCanvas.height = iRect.height * dpr;
+                iCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const bRect = bandCanvas.parentElement.getBoundingClientRect();
+                bandCanvas.width = bRect.width * dpr;
+                bandCanvas.height = bRect.height * dpr;
+                bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                initEntities();
+            }
+            window.addEventListener('resize', resizeAll);
+
+            // =========================================================================
+            // 6. INICIALIZAÇÃO DAS ESTRUTURAS ATÔMICAS E MOLECULARES
+            // =========================================================================
+            function initEntities() {
+                const mat = MATERIALS[state.material];
+                state.entities = [];
+                state.carriers = [];
+                state.holes = [];
+                state.sparks = [];
+                state.isBreakdown = false;
+                state.gasStage = 'none';
+
+                if (mat.category === 'gas') {
+                    const molCount = W < 520 ? 7 : 10;
+                    for (let i = 0; i < molCount; i++) {
+                        const isO2 = (i % 5 === 4);
+                        const x = plateMargin + 48 + Math.random() * (W - plateMargin * 2 - 96);
+                        const y = 44 + Math.random() * (H - 88);
+                        const angle = Math.random() * Math.PI * 2;
+                        state.entities.push({
+                            id: i,
+                            type: isO2 ? 'O2' : 'N2',
+                            label: isO2 ? 'O₂' : 'N₂',
+                            atomicNumber: isO2 ? 8 : 7,
+                            configText: isO2 ? 'O₂: K2 L6 (Dupla)' : 'N₂: K2 L5 (Tripla)',
+                            x,
+                            y,
+                            vx: Math.cos(angle) * 0.9,
+                            vy: Math.sin(angle) * 0.9,
+                            rot: Math.random() * Math.PI * 2,
+                            vRot: (Math.random() - 0.5) * 0.03,
+                            radius: 26,
+                            ionized: false,
+                            valenceAngle: Math.random() * Math.PI * 2
+                        });
+                    }
+                    for (let k = 0; k < 2; k++) {
+                        state.carriers.push({
+                            x: plateMargin + 30 + Math.random() * (W - plateMargin * 2 - 60),
+                            y: 40 + Math.random() * (H - 80),
+                            vx: (Math.random() - 0.5) * 1.1,
+                            vy: (Math.random() - 0.5) * 1.1,
+                            trail: [],
+                            type: 'residual'
+                        });
+                    }
+                } else {
+                    const cols = W < 520 ? 4 : 6;
+                    const rows = 3;
+                    const usableW = W - plateMargin * 2;
+                    const usableH = H - 44;
+                    const stepX = usableW / cols;
+                    const stepY = usableH / rows;
+                    const maxRadius = Math.min(stepX, stepY) * 0.43;
+
+                    let idx = 0;
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const baseX = plateMargin + stepX * (c + 0.5);
+                            const baseY = 25 + stepY * (r + 0.5);
+
+                            const innerElectrons = [];
+                            const valenceElectrons = [];
+
+                            mat.shells.forEach(shell => {
+                                const rPx = maxRadius * shell.radiusRatio;
+                                for (let e = 0; e < shell.visualCount; e++) {
+                                    const angle = (e / shell.visualCount) * Math.PI * 2 + (r * 0.35);
+                                    const dir = (shell.label === 'L' || shell.label === 'N') ? -1 : 1;
+                                    const angularVel = (shell.isValence ? 0.032 : 0.052) * dir;
+                                    const eObj = {
+                                        shellLabel: shell.label,
+                                        orbitRadius: rPx,
+                                        angle,
+                                        angularVel,
+                                        isDetached: false
+                                    };
+                                    if (shell.isValence) valenceElectrons.push(eObj);
+                                    else innerElectrons.push(eObj);
+                                }
+                            });
+
+                            state.entities.push({
+                                id: idx++,
+                                row: r,
+                                col: c,
+                                baseX,
+                                baseY,
+                                x: baseX,
+                                y: baseY,
+                                maxRadius,
+                                phaseX: Math.random() * Math.PI * 2,
+                                phaseY: Math.random() * Math.PI * 2,
+                                innerElectrons,
+                                valenceElectrons
+                            });
+                        }
+                    }
+
+                    if (mat.category === 'metal') {
+                        state.entities.forEach(atom => {
+                            const ve = atom.valenceElectrons[0];
+                            if (ve) {
+                                ve.isDetached = true;
+                                state.carriers.push({
+                                    x: atom.baseX + Math.cos(ve.angle) * ve.orbitRadius,
+                                    y: atom.baseY + Math.sin(ve.angle) * ve.orbitRadius,
+                                    vx: (Math.random() - 0.5) * 1.4,
+                                    vy: (Math.random() - 0.5) * 1.4,
+                                    trail: [],
+                                    type: 'valence_metal'
+                                });
+                            }
+                        });
+                    } else if (mat.category === 'semiconductor') {
+                        updateSemiconductorCarriers();
+                    }
+                }
+
+                if (state.selectedIdx >= state.entities.length) state.selectedIdx = 0;
+                updateInspectorLabels();
+            }
+
+            function updateSemiconductorCarriers() {
+                const mat = MATERIALS[state.material];
+                if (mat.category !== 'semiconductor') return;
+
+                let targetBroken = 0;
+                if (state.temperature > 5) {
+                    const activationScale = (state.material === 'germanium') ? 520 : 880;
+                    const exponent = (state.material === 'germanium') ? 1.55 : 2.15;
+                    const frac = Math.min(0.45, Math.pow(state.temperature / activationScale, exponent) * 0.42);
+                    const totalSlots = state.entities.length * 4;
+                    targetBroken = Math.floor(totalSlots * frac);
+                }
+
+                let currentBroken = state.carriers.filter(c => c.type === 'semi_thermal').length;
+
+                while (currentBroken < targetBroken) {
+                    const candidates = state.entities.filter(a => a.valenceElectrons.some(e => !e.isDetached));
+                    if (candidates.length === 0) break;
+                    const atom = candidates[Math.floor(Math.random() * candidates.length)];
+                    const ve = atom.valenceElectrons.find(e => !e.isDetached);
+                    ve.isDetached = true;
+
+                    state.carriers.push({
+                        x: atom.x + Math.cos(ve.angle) * ve.orbitRadius,
+                        y: atom.y + Math.sin(ve.angle) * ve.orbitRadius,
+                        vx: (Math.random() - 0.5) * 1.5,
+                        vy: (Math.random() - 0.5) * 1.5,
+                        trail: [],
+                        type: 'semi_thermal'
+                    });
+
+                    state.holes.push({
+                        atomIdx: atom.id,
+                        angle: ve.angle,
+                        cooldown: 28
+                    });
+                    currentBroken++;
+                }
+
+                while (currentBroken > targetBroken && state.holes.length > 0) {
+                    const hole = state.holes.pop();
+                    const idx = state.carriers.findIndex(c => c.type === 'semi_thermal');
+                    if (idx !== -1) state.carriers.splice(idx, 1);
+
+                    const atom = state.entities[hole.atomIdx] || state.entities.find(a => a.valenceElectrons.some(e => e.isDetached));
+                    if (atom) {
+                        const ve = atom.valenceElectrons.find(e => e.isDetached);
+                        if (ve) ve.isDetached = false;
+                    }
+                    currentBroken--;
+                }
+            }
+
+            atomCanvas.addEventListener('click', (e) => {
+                const rect = atomCanvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+
+                let bestIdx = 0;
+                let minD = Infinity;
+                state.entities.forEach((ent, i) => {
+                    const d = Math.hypot(ent.x - mx, ent.y - my);
+                    if (d < minD) { minD = d; bestIdx = i; }
+                });
+                if (minD < 95) {
+                    state.selectedIdx = bestIdx;
+                    updateInspectorLabels();
+                }
+            });
+
+            // =========================================================================
+            // 7. MOTOR DE FÍSICA CALIBRADO POR CLASSE DE MATERIAL (mV/m, V/m, kV/mm)
+            // =========================================================================
+            function getNormalizedDrive(mat, E_Vm) {
+                if (E_Vm <= 0) return 0;
+                if (mat.category === 'metal') {
+                    // Em metais, 50 mV/m (0,05 V/m) já produz deriva visual clara (curva suavizada até saturação visual)
+                    return Math.min(1.6, Math.pow(E_Vm / 0.12, 0.65));
+                }
+                if (mat.category === 'semiconductor') {
+                    // Em semicondutores, 500 V/m produz deriva nítida dos pares e-/h+
+                    return Math.min(1.6, Math.pow(E_Vm / 1200, 0.68));
+                }
+                // Em isolantes/gases, normalizado pela rigidez dielétrica (~3e6 V/m ou 2.2e7 V/m)
+                return Math.min(1.8, E_Vm / (mat.breakdownVm || 3e6));
+            }
+
+            function stepPhysics() {
+                state.time += 0.045;
+                const mat = MATERIALS[state.material];
+                const T = state.temperature;
+                const E_Vm = state.fieldVm;
+                const thermalFactor = Math.sqrt(T / 293.15);
+
+                if (mat.category === 'gas') {
+                    stepGasPhysics(mat, T, E_Vm, thermalFactor);
+                    return;
+                }
+
+                // Ruptura dielétrica em sólidos (somente na ordem de 10–30 kV/mm)
+                const wasBreakdown = state.isBreakdown;
+                state.isBreakdown = (mat.breakdownVm && E_Vm >= mat.breakdownVm);
+                if (state.isBreakdown && !wasBreakdown) {
+                    triggerSolidBreakdown();
+                } else if (!state.isBreakdown && wasBreakdown) {
+                    initEntities();
+                    return;
+                }
+
+                // 1. Vibração Térmica da Rede Cristalina (0 em T = 0 K!)
+                const massDamp = (state.material === 'gold') ? 0.72 : 1.0;
+                const latticeAmp = (T === 0) ? 0 : Math.pow(T / 293.15, 0.85) * 2.0 * massDamp;
+
+                state.entities.forEach(atom => {
+                    if (T === 0) {
+                        atom.x = atom.baseX;
+                        atom.y = atom.baseY;
+                    } else {
+                        const freq = 0.8 + thermalFactor * 1.4;
+                        atom.x = atom.baseX + Math.sin(state.time * freq + atom.phaseX) * latticeAmp;
+                        atom.y = atom.baseY + Math.cos(state.time * (freq * 0.93) + atom.phaseY) * latticeAmp;
+                    }
+
+                    // Movimento de Bohr estilizado, lento e igual em todas as temperaturas.
+                    // Não representa trajetória quântica nem velocidade física do elétron.
+                    const shellDisplayRate = 0.30;
+                    atom.innerElectrons.forEach(electron => {
+                        electron.angle += electron.angularVel * shellDisplayRate;
+                    });
+                    atom.valenceElectrons.forEach(electron => {
+                        if (!electron.isDetached) electron.angle += electron.angularVel * shellDisplayRate;
+                    });
+                });
+
+                const drive = getNormalizedDrive(mat, E_Vm);
+
+                // 2. Migração das Lacunas (h+) em Semicondutores
+                if (mat.category === 'semiconductor') {
+                    state.holes.forEach(hole => {
+                        hole.angle += 0.025;
+                        hole.cooldown--;
+                        if (hole.cooldown <= 0 && drive > 0.05) {
+                            const nextIdx = hole.atomIdx + state.polarity;
+                            if (nextIdx >= 0 && nextIdx < state.entities.length && Math.random() < drive * 0.45) {
+                                hole.atomIdx = nextIdx;
+                            }
+                            hole.cooldown = Math.max(10, Math.round(42 / (0.3 + drive)));
+                        }
+                    });
+                }
+
+                // 3. Movimento dos Portadores da Camada de Valência
+                const driftForceX = -state.polarity * drive * (state.isBreakdown ? 0.85 : 0.48);
+                const phononScattering = (T === 0) ? 0.001 : (T / 293.15) * 0.034 * massDamp;
+
+                state.carriers.forEach(carrier => {
+                    if (state.showTrails && state.time % 0.09 < 0.045) {
+                        carrier.trail.push({ x: carrier.x, y: carrier.y });
+                        if (carrier.trail.length > 9) carrier.trail.shift();
+                    } else if (!state.showTrails) {
+                        carrier.trail = [];
+                    }
+
+                    const nearest = findNearestEntity(carrier.x, carrier.y);
+                    const valShell = mat.shells[mat.shells.length - 1];
+                    const valenceRadius = nearest.maxRadius * valShell.radiusRatio;
+
+                    const dx = carrier.x - nearest.x;
+                    const dy = carrier.y - nearest.y;
+                    const dist = Math.hypot(dx, dy) || 1;
+
+                    const tangX = -dy / dist;
+                    const tangY = dx / dist;
+                    const orbitalPull = (valenceRadius - dist) * 0.016;
+
+                    carrier.vx += (dx / dist) * orbitalPull + tangX * 0.075 + driftForceX;
+                    carrier.vy += (dy / dist) * orbitalPull + tangY * 0.075;
+
+                    if (Math.random() < phononScattering) {
+                        const randA = Math.random() * Math.PI * 2;
+                        const vTh = 0.22 + thermalFactor * 1.35;
+                        carrier.vx = Math.cos(randA) * vTh + driftForceX * 1.5;
+                        carrier.vy = Math.sin(randA) * vTh;
+                    }
+
+                    const mobilityFactor = (T < 40) ? 1.45 : (1.0 / (0.65 + (T / 293.15) * 0.45));
+                    const maxV = (0.4 + thermalFactor * 1.25) + (drive * 4.2 * mobilityFactor);
+                    const speed = Math.hypot(carrier.vx, carrier.vy);
+                    if (speed > maxV) {
+                        carrier.vx = (carrier.vx / speed) * maxV;
+                        carrier.vy = (carrier.vy / speed) * maxV;
+                    }
+
+                    carrier.x += carrier.vx;
+                    carrier.y += carrier.vy;
+
+                    if (carrier.y < 18) { carrier.y = 18; carrier.vy *= -0.7; }
+                    if (carrier.y > H - 18) { carrier.y = H - 18; carrier.vy *= -0.7; }
+
+                    const leftEdge = plateMargin + 4;
+                    const rightEdge = W - plateMargin - 4;
+                    if (carrier.x < leftEdge) {
+                        carrier.x = rightEdge - 2;
+                        carrier.trail = [];
+                    } else if (carrier.x > rightEdge) {
+                        carrier.x = leftEdge + 2;
+                        carrier.trail = [];
+                    }
+                });
+
+                if (state.isBreakdown && Math.random() < 0.45) {
+                    state.sparks.push({
+                        x: plateMargin + Math.random() * (W - plateMargin * 2),
+                        y: 25 + Math.random() * (H - 50),
+                        life: 1.0
+                    });
+                }
+                state.sparks.forEach(s => s.life -= 0.09);
+                state.sparks = state.sparks.filter(s => s.life > 0);
+            }
+
+            function stepGasPhysics(mat, T, E_Vm, thermalFactor) {
+                const tempDerating = Math.max(0.45, 293.15 / Math.max(150, T));
+                const effectiveBreakdown = mat.breakdownVm * tempDerating; // 3.0e6 V/m (3,0 kV/mm)
+                const effectiveCorona = mat.coronaVm * tempDerating;       // 1.8e6 V/m (1,8 kV/mm)
+
+                if (E_Vm < 1e4) {
+                    // Em mV/m ou V/m, o ar seco permanece completamente isolante e neutro
+                    state.gasStage = 'none';
+                    state.isBreakdown = false;
+                } else if (E_Vm < effectiveCorona) {
+                    state.gasStage = 'dark';
+                    state.isBreakdown = false;
+                } else if (E_Vm < effectiveBreakdown) {
+                    state.gasStage = 'corona';
+                    state.isBreakdown = false;
+                } else {
+                    state.gasStage = 'arc';
+                    state.isBreakdown = true;
+                }
+
+                const molSpeed = (T === 0) ? 0 : thermalFactor * 1.4;
+                state.entities.forEach((mol, idx) => {
+                    if (T > 0) {
+                        mol.rot += mol.vRot * thermalFactor;
+                        mol.x += mol.vx * molSpeed;
+                        mol.y += mol.vy * molSpeed;
+
+                        const minX = plateMargin + 28;
+                        const maxX = W - plateMargin - 28;
+                        if (mol.x < minX) { mol.x = minX; mol.vx = Math.abs(mol.vx); }
+                        if (mol.x > maxX) { mol.x = maxX; mol.vx = -Math.abs(mol.vx); }
+                        if (mol.y < 32) { mol.y = 32; mol.vy = Math.abs(mol.vy); }
+                        if (mol.y > H - 32) { mol.y = H - 32; mol.vy = -Math.abs(mol.vy); }
+                    }
+
+                    if (state.gasStage === 'corona') {
+                        const nearAnode = (state.polarity === 1) ? (mol.x < plateMargin + 130) : (mol.x > W - plateMargin - 130);
+                        mol.ionized = nearAnode && (idx % 2 === 0);
+                    } else if (state.gasStage === 'arc') {
+                        mol.ionized = (idx % 3 !== 2);
+                    } else {
+                        mol.ionized = false;
+                    }
+                });
+
+                const targetCarriers =
+                    state.gasStage === 'none' ? 2 :
+                    state.gasStage === 'dark' ? 4 :
+                    state.gasStage === 'corona' ? 14 : 28;
+
+                while (state.carriers.length < targetCarriers) {
+                    const spawnX = (state.gasStage === 'corona')
+                        ? ((state.polarity === 1) ? plateMargin + 20 + Math.random() * 110 : W - plateMargin - 20 - Math.random() * 110)
+                        : plateMargin + 20 + Math.random() * (W - plateMargin * 2 - 40);
+                    state.carriers.push({
+                        x: spawnX,
+                        y: 35 + Math.random() * (H - 70),
+                        vx: -state.polarity * (1.2 + Math.random() * 2),
+                        vy: (Math.random() - 0.5) * 1.5,
+                        trail: [],
+                        type: state.gasStage
+                    });
+                }
+                while (state.carriers.length > targetCarriers) {
+                    state.carriers.pop();
+                }
+
+                const normGasE = Math.min(1.5, E_Vm / 3e7);
+                const driftX = -state.polarity * normGasE * (state.gasStage === 'arc' ? 1.15 : 0.55);
+                state.carriers.forEach(c => {
+                    if (state.showTrails && state.time % 0.08 < 0.04) {
+                        c.trail.push({ x: c.x, y: c.y });
+                        if (c.trail.length > 8) c.trail.shift();
+                    } else if (!state.showTrails) {
+                        c.trail = [];
+                    }
+
+                    c.vx += driftX + (Math.random() - 0.5) * 0.25 * thermalFactor;
+                    c.vy += (Math.random() - 0.5) * 0.35 * (0.4 + thermalFactor);
+
+                    const maxV = (state.gasStage === 'arc') ? 7.5 : (state.gasStage === 'corona' ? 4.5 : 2.0);
+                    const sp = Math.hypot(c.vx, c.vy);
+                    if (sp > maxV) {
+                        c.vx = (c.vx / sp) * maxV;
+                        c.vy = (c.vy / sp) * maxV;
+                    }
+
+                    c.x += c.vx;
+                    c.y += c.vy;
+
+                    if (c.y < 20) { c.y = 20; c.vy *= -0.8; }
+                    if (c.y > H - 20) { c.y = H - 20; c.vy *= -0.8; }
+
+                    const leftEdge = plateMargin + 4;
+                    const rightEdge = W - plateMargin - 4;
+                    if (c.x < leftEdge) { c.x = rightEdge - 2; c.trail = []; }
+                    else if (c.x > rightEdge) { c.x = leftEdge + 2; c.trail = []; }
+                });
+
+                if (state.gasStage === 'arc' && Math.random() < 0.55) {
+                    state.sparks.push({
+                        x: plateMargin + 30 + Math.random() * (W - plateMargin * 2 - 60),
+                        y: 40 + Math.random() * (H - 80),
+                        life: 1.0
+                    });
+                }
+                state.sparks.forEach(s => s.life -= 0.11);
+                state.sparks = state.sparks.filter(s => s.life > 0);
+            }
+
+            function findNearestEntity(x, y) {
+                let best = state.entities[0];
+                let minD = Infinity;
+                for (let i = 0; i < state.entities.length; i++) {
+                    const a = state.entities[i];
+                    const d = (a.x - x) * (a.x - x) + (a.y - y) * (a.y - y);
+                    if (d < minD) { minD = d; best = a; }
+                }
+                return best;
+            }
+
+            function triggerSolidBreakdown() {
+                state.entities.forEach(atom => {
+                    atom.valenceElectrons.forEach((ve, idx) => {
+                        if (idx % 2 === 0 && !ve.isDetached) {
+                            ve.isDetached = true;
+                            state.carriers.push({
+                                x: atom.x + Math.cos(ve.angle) * ve.orbitRadius,
+                                y: atom.y + Math.sin(ve.angle) * ve.orbitRadius,
+                                vx: -state.polarity * 4.2,
+                                vy: (Math.random() - 0.5) * 2.5,
+                                trail: [],
+                                type: 'breakdown'
+                            });
+                        }
+                    });
+                });
+            }
+
+            // =========================================================================
+            // 8. RENDERIZAÇÃO GRÁFICA PRINCIPAL
+            // =========================================================================
+            function drawMainCanvas() {
+                ctx.clearRect(0, 0, W, H);
+                const mat = MATERIALS[state.material];
+                const isFocusValence = (state.viewMode === 'valence');
+
+                if (state.gasStage === 'corona') {
+                    const gradX = (state.polarity === 1) ? plateMargin : W - plateMargin - 135;
+                    ctx.fillStyle = 'rgba(180, 83, 9, 0.08)';
+                    ctx.fillRect(gradX, 0, 135, H);
+                } else if (state.isBreakdown) {
+                    ctx.fillStyle = 'rgba(153, 27, 27, 0.06)';
+                    ctx.fillRect(plateMargin, 0, W - plateMargin * 2, H);
+                }
+
+                if (state.showVectors && state.fieldVm > 0) {
+                    drawFieldVectors(mat);
+                }
+
+                if (mat.category === 'gas') {
+                    drawGasEntities(isFocusValence);
+                } else {
+                    drawSolidEntities(mat, isFocusValence);
+                }
+
+                state.carriers.forEach(c => {
+                    if (state.showTrails && c.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(c.trail[0].x, c.trail[0].y);
+                        for (let i = 1; i < c.trail.length; i++) ctx.lineTo(c.trail[i].x, c.trail[i].y);
+                        ctx.strokeStyle = (c.type === 'breakdown' || c.type === 'arc')
+                            ? 'rgba(153, 27, 27, 0.45)'
+                            : 'rgba(180, 83, 9, 0.36)';
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, 4.1, 0, Math.PI * 2);
+                    ctx.fillStyle = (c.type === 'breakdown' || c.type === 'arc') ? '#991b1b' : '#b45309';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, 6.2, 0, Math.PI * 2);
+                    ctx.strokeStyle = (c.type === 'breakdown' || c.type === 'arc')
+                        ? 'rgba(153, 27, 27, 0.35)'
+                        : 'rgba(180, 83, 9, 0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                });
+
+                if (state.gasStage === 'arc') {
+                    drawArcChannel();
+                }
+                state.sparks.forEach(s => {
+                    ctx.beginPath();
+                    ctx.moveTo(s.x - 14, s.y);
+                    ctx.lineTo(s.x - 4, s.y - 6);
+                    ctx.lineTo(s.x + 5, s.y + 6);
+                    ctx.lineTo(s.x + 14, s.y - 2);
+                    ctx.strokeStyle = `rgba(153, 27, 27, ${s.life})`;
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                });
+
+                drawPlates();
+            }
+
+            function drawSolidEntities(mat, isFocusValence) {
+                if (mat.category === 'semiconductor' || mat.category === 'solid_insulator') {
+                    ctx.strokeStyle = (mat.category === 'semiconductor')
+                        ? 'rgba(180, 83, 9, 0.24)'
+                        : 'rgba(5, 5, 5, 0.16)';
+                    ctx.lineWidth = 1.5;
+
+                    for (let i = 0; i < state.entities.length; i++) {
+                        for (let j = i + 1; j < state.entities.length; j++) {
+                            const a = state.entities[i];
+                            const b = state.entities[j];
+                            if (Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1) {
+                                ctx.beginPath();
+                                ctx.moveTo(a.x, a.y);
+                                ctx.lineTo(b.x, b.y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                // Polarização dielétrica elástica no Polietileno proporcional ao campo em kV/mm
+                const polOffset = (mat.category === 'solid_insulator' && !state.isBreakdown)
+                    ? -state.polarity * Math.min(1, state.fieldVm / 2.2e7) * 11
+                    : 0;
+
+                state.entities.forEach((atom, idx) => {
+                    const isSelected = (idx === state.selectedIdx);
+
+                    if (isSelected) {
+                        ctx.beginPath();
+                        ctx.arc(atom.x, atom.y, atom.maxRadius + 5, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#050505';
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([2, 2]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    mat.shells.forEach(shell => {
+                        const rPx = atom.maxRadius * shell.radiusRatio;
+                        const shiftX = shell.isValence ? polOffset : polOffset * 0.12;
+
+                        ctx.beginPath();
+                        ctx.arc(atom.x + shiftX, atom.y, rPx, 0, Math.PI * 2);
+
+                        if (shell.isValence) {
+                            ctx.strokeStyle = 'rgba(180, 83, 9, 0.6)';
+                            ctx.lineWidth = 1.4;
+                            ctx.setLineDash([4, 3]);
+                        } else {
+                            ctx.strokeStyle = isFocusValence ? 'rgba(161, 161, 170, 0.2)' : 'rgba(113, 113, 122, 0.42)';
+                            ctx.lineWidth = 0.95;
+                            ctx.setLineDash([]);
+                        }
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        if (isSelected) {
+                            ctx.fillStyle = shell.isValence ? '#b45309' : '#71717a';
+                            ctx.font = 'bold 9px monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(shell.label, atom.x + shiftX, atom.y - rPx - 2);
+                        }
+                    });
+
+                    if (!isFocusValence) {
+                        atom.innerElectrons.forEach(ie => {
+                            const ex = atom.x + Math.cos(ie.angle) * ie.orbitRadius;
+                            const ey = atom.y + Math.sin(ie.angle) * ie.orbitRadius;
+                            ctx.beginPath();
+                            ctx.arc(ex, ey, 2.0, 0, Math.PI * 2);
+                            ctx.fillStyle = '#71717a';
+                            ctx.fill();
+                        });
+                    }
+
+                    atom.valenceElectrons.forEach(ve => {
+                        if (ve.isDetached) return;
+                        const ex = atom.x + polOffset + Math.cos(ve.angle) * ve.orbitRadius;
+                        const ey = atom.y + Math.sin(ve.angle) * ve.orbitRadius;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, 3.8, 0, Math.PI * 2);
+                        ctx.fillStyle = '#b45309';
+                        ctx.fill();
+                    });
+
+                    ctx.beginPath();
+                    ctx.arc(atom.x, atom.y, 8.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#050505';
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(mat.symbol, atom.x, atom.y + 0.5);
+                });
+
+                if (mat.category === 'semiconductor') {
+                    state.holes.forEach(hole => {
+                        const atom = state.entities[hole.atomIdx];
+                        if (!atom) return;
+                        const rVal = atom.maxRadius * 0.90;
+                        const hx = atom.x + Math.cos(hole.angle) * rVal;
+                        const hy = atom.y + Math.sin(hole.angle) * rVal;
+
+                        ctx.beginPath();
+                        ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fill();
+                        ctx.strokeStyle = '#050505';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([2, 1.5]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    });
+                }
+            }
+
+            function drawGasEntities(isFocusValence) {
+                const polShift = (!state.isBreakdown) ? -state.polarity * Math.min(1, state.fieldVm / 3e6) * 4 : 0;
+
+                state.entities.forEach((mol, idx) => {
+                    const isSelected = (idx === state.selectedIdx);
+                    const cosR = Math.cos(mol.rot);
+                    const sinR = Math.sin(mol.rot);
+                    const bondHalf = 11;
+
+                    const ax = mol.x - cosR * bondHalf;
+                    const ay = mol.y - sinR * bondHalf;
+                    const bx = mol.x + cosR * bondHalf;
+                    const by = mol.y + sinR * bondHalf;
+
+                    if (isSelected) {
+                        ctx.beginPath();
+                        ctx.arc(mol.x, mol.y, 33, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#050505';
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([2, 2]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    if (!isFocusValence) {
+                        [ [ax, ay], [bx, by] ].forEach(([nx, ny]) => {
+                            ctx.beginPath();
+                            ctx.arc(nx, ny, 11, 0, Math.PI * 2);
+                            ctx.strokeStyle = 'rgba(113, 113, 122, 0.45)';
+                            ctx.lineWidth = 0.9;
+                            ctx.stroke();
+                        });
+                    }
+
+                    ctx.save();
+                    ctx.translate(mol.x + polShift, mol.y);
+                    ctx.rotate(mol.rot);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 27, 17, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = mol.ionized ? '#991b1b' : 'rgba(180, 83, 9, 0.65)';
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([4, 3]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const vCount = mol.ionized ? 4 : 6;
+                    for (let e = 0; e < vCount; e++) {
+                        const a = mol.valenceAngle + (e / vCount) * Math.PI * 2;
+                        const ex = Math.cos(a) * 27;
+                        const ey = Math.sin(a) * 17;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, 3.2, 0, Math.PI * 2);
+                        ctx.fillStyle = mol.ionized ? '#991b1b' : '#b45309';
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    [ [ax, ay], [bx, by] ].forEach(([nx, ny]) => {
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
+                        ctx.fillStyle = mol.ionized ? '#991b1b' : '#050505';
+                        ctx.fill();
+                    });
+
+                    ctx.fillStyle = mol.ionized ? '#991b1b' : '#050505';
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(mol.ionized ? `${mol.label}⁺` : mol.label, mol.x, mol.y - 24);
+                });
+            }
+
+            function drawArcChannel() {
+                const yMid = H * 0.5 + Math.sin(state.time * 7) * 28;
+                ctx.beginPath();
+                ctx.moveTo(plateMargin, yMid);
+                const segments = 14;
+                for (let i = 1; i <= segments; i++) {
+                    const x = plateMargin + ((W - plateMargin * 2) / segments) * i;
+                    const jitter = (i === segments) ? 0 : (Math.random() - 0.5) * 34;
+                    ctx.lineTo(x, yMid + jitter);
+                }
+                ctx.strokeStyle = 'rgba(153, 27, 27, 0.72)';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+            }
+
+            function drawFieldVectors(mat) {
+                const drive = Math.min(1, getNormalizedDrive(mat, state.fieldVm));
+                const alpha = 0.08 + drive * 0.34;
+                ctx.strokeStyle = `rgba(5, 5, 5, ${alpha})`;
+                ctx.fillStyle = `rgba(5, 5, 5, ${alpha + 0.14})`;
+                ctx.lineWidth = 1;
+
+                const rows = 4;
+                for (let r = 1; r <= rows; r++) {
+                    const y = (H / (rows + 1)) * r;
+                    const x1 = plateMargin + 10;
+                    const x2 = W - plateMargin - 10;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y);
+                    ctx.lineTo(x2, y);
+                    ctx.stroke();
+
+                    const arrows = W < 500 ? 3 : 5;
+                    for (let a = 1; a <= arrows; a++) {
+                        const ax = x1 + ((x2 - x1) / (arrows + 1)) * a;
+                        ctx.beginPath();
+                        if (state.polarity === 1) {
+                            ctx.moveTo(ax + 5, y);
+                            ctx.lineTo(ax - 3, y - 3.5);
+                            ctx.lineTo(ax - 3, y + 3.5);
+                        } else {
+                            ctx.moveTo(ax - 5, y);
+                            ctx.lineTo(ax + 3, y - 3.5);
+                            ctx.lineTo(ax + 3, y + 3.5);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+            }
+
+            function drawPlates() {
+                const active = state.fieldVm > 0;
+                const leftPos = state.polarity === 1;
+
+                ctx.fillStyle = !active ? '#fafafa' : (leftPos ? '#050505' : '#f4f4f5');
+                ctx.strokeStyle = '#050505';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(6, 10, plateMargin - 12, H - 20);
+                ctx.strokeRect(6, 10, plateMargin - 12, H - 20);
+
+                ctx.fillStyle = !active ? '#fafafa' : (!leftPos ? '#050505' : '#f4f4f5');
+                ctx.fillRect(W - plateMargin + 6, 10, plateMargin - 12, H - 20);
+                ctx.strokeRect(W - plateMargin + 6, 10, plateMargin - 12, H - 20);
+
+                ctx.font = 'bold 16px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.fillStyle = !active ? '#71717a' : (leftPos ? '#ffffff' : '#050505');
+                ctx.fillText(!active ? '0' : (leftPos ? '+' : '−'), plateMargin / 2, H / 2);
+
+                ctx.fillStyle = !active ? '#71717a' : (!leftPos ? '#ffffff' : '#050505');
+                ctx.fillText(!active ? '0' : (!leftPos ? '+' : '−'), W - plateMargin / 2, H / 2);
+            }
+
+            // =========================================================================
+            // 9. RAIO-X DAS CAMADAS & DIAGRAMA DE BANDAS
+            // =========================================================================
+            function drawShellInspector() {
+                const iw = inspectorCanvas.parentElement.clientWidth;
+                const ih = inspectorCanvas.parentElement.clientHeight;
+                iCtx.clearRect(0, 0, iw, ih);
+
+                const mat = MATERIALS[state.material];
+                const cx = iw / 2;
+                const cy = ih / 2;
+                const maxR = Math.min(iw, ih) * 0.42;
+
+                let shellsToDraw = mat.shells;
+                let centerSymbol = mat.symbol;
+
+                if (mat.category === 'gas') {
+                    const ent = state.entities[state.selectedIdx] || state.entities[0];
+                    const isO2 = ent && ent.type === 'O2';
+                    centerSymbol = isO2 ? 'O' : 'N';
+                    shellsToDraw = [
+                        { label: 'K', visualCount: 2, realCount: 2, radiusRatio: 0.36, isValence: false },
+                        { label: 'L', visualCount: isO2 ? 6 : 5, realCount: isO2 ? 6 : 5, radiusRatio: 0.84, isValence: true }
+                    ];
+                }
+
+                shellsToDraw.forEach(shell => {
+                    const r = maxR * shell.radiusRatio;
+                    iCtx.beginPath();
+                    iCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                    iCtx.strokeStyle = shell.isValence ? '#b45309' : '#a1a1aa';
+                    iCtx.lineWidth = shell.isValence ? 1.5 : 1;
+                    if (shell.isValence) iCtx.setLineDash([3, 2]);
+                    iCtx.stroke();
+                    iCtx.setLineDash([]);
+
+                    const count = shell.visualCount;
+                    for (let e = 0; e < count; e++) {
+                        const ang = (e / count) * Math.PI * 2 + state.time * (shell.isValence ? 0.6 : 0.3);
+                        const ex = cx + Math.cos(ang) * r;
+                        const ey = cy + Math.sin(ang) * r;
+                        iCtx.beginPath();
+                        iCtx.arc(ex, ey, shell.isValence ? 3 : 2, 0, Math.PI * 2);
+                        iCtx.fillStyle = shell.isValence ? '#b45309' : '#52525b';
+                        iCtx.fill();
+                    }
+
+                    iCtx.fillStyle = shell.isValence ? '#b45309' : '#71717a';
+                    iCtx.font = 'bold 8.5px monospace';
+                    iCtx.textAlign = 'center';
+                    iCtx.fillText(`${shell.label}${shell.realCount}`, cx, cy - r - 2);
+                });
+
+                iCtx.beginPath();
+                iCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+                iCtx.fillStyle = '#050505';
+                iCtx.fill();
+                iCtx.fillStyle = '#ffffff';
+                iCtx.font = 'bold 8.5px monospace';
+                iCtx.textAlign = 'center';
+                iCtx.textBaseline = 'middle';
+                iCtx.fillText(centerSymbol, cx, cy);
+            }
+
+            function drawBandDiagram() {
+                const bw = bandCanvas.parentElement.clientWidth;
+                const bh = bandCanvas.parentElement.clientHeight;
+                bCtx.clearRect(0, 0, bw, bh);
+
+                const padX = 32;
+                const boxW = bw - padX * 2;
+                const mat = MATERIALS[state.material];
+
+                bCtx.strokeStyle = '#050505';
+                bCtx.lineWidth = 1.2;
+                bCtx.beginPath();
+                bCtx.moveTo(18, bh - 10);
+                bCtx.lineTo(18, 10);
+                bCtx.lineTo(15, 16);
+                bCtx.moveTo(18, 10);
+                bCtx.lineTo(21, 16);
+                bCtx.stroke();
+
+                bCtx.fillStyle = '#050505';
+                bCtx.font = 'bold 10px monospace';
+                bCtx.fillText('E', 8, 16);
+
+                if (mat.category === 'metal') {
+                    bCtx.fillStyle = 'rgba(180, 83, 9, 0.14)';
+                    bCtx.strokeStyle = '#b45309';
+                    bCtx.fillRect(padX, 14, boxW, 54);
+                    bCtx.strokeRect(padX, 14, boxW, 54);
+
+                    bCtx.fillStyle = 'rgba(5, 5, 5, 0.08)';
+                    bCtx.strokeStyle = '#050505';
+                    bCtx.fillRect(padX, 56, boxW, 74);
+                    bCtx.strokeRect(padX, 56, boxW, 74);
+
+                    bCtx.fillStyle = '#b45309';
+                    bCtx.font = 'bold 9.5px monospace';
+                    bCtx.textAlign = 'center';
+                    bCtx.fillText('Banda de Condução (Ec)', padX + boxW / 2, 31);
+                    bCtx.fillStyle = '#050505';
+                    bCtx.fillText('Sobreposição (Eg = 0 eV)', padX + boxW / 2, 65);
+                    bCtx.fillText('Banda de Valência (Ev)', padX + boxW / 2, 106);
+
+                } else if (mat.category === 'semiconductor') {
+                    const isGe = (state.material === 'germanium');
+                    const gapH = isGe ? 24 : 36;
+                    const ecH = 38;
+                    const evY = 14 + ecH + gapH;
+
+                    bCtx.fillStyle = 'rgba(180, 83, 9, 0.12)';
+                    bCtx.strokeStyle = '#b45309';
+                    bCtx.fillRect(padX, 14, boxW, ecH);
+                    bCtx.strokeRect(padX, 14, boxW, ecH);
+
+                    bCtx.fillStyle = '#52525b';
+                    bCtx.font = '9.5px monospace';
+                    bCtx.textAlign = 'center';
+                    bCtx.fillText(`Band Gap: Eg = ${mat.bandGapEv.toFixed(2).replace('.', ',')} eV`, padX + boxW / 2, 14 + ecH + gapH / 2 + 3);
+
+                    bCtx.fillStyle = 'rgba(5, 5, 5, 0.09)';
+                    bCtx.strokeStyle = '#050505';
+                    bCtx.fillRect(padX, evY, boxW, bh - evY - 10);
+                    bCtx.strokeRect(padX, evY, boxW, bh - evY - 10);
+
+                    bCtx.fillStyle = '#b45309';
+                    bCtx.font = 'bold 9.5px monospace';
+                    bCtx.fillText('Banda de Condução (Ec)', padX + boxW / 2, 29);
+                    bCtx.fillStyle = '#050505';
+                    bCtx.fillText(state.temperature === 0 ? 'Banda de Valência (0 K: Cheia)' : 'Banda de Valência (Ev)', padX + boxW / 2, evY + 22);
+
+                    const numPromoted = state.temperature <= 5 ? 0 : Math.min(6, Math.floor(state.carriers.length / 2));
+                    for (let i = 0; i < numPromoted; i++) {
+                        const px = padX + 24 + i * ((boxW - 48) / 5);
+                        bCtx.beginPath();
+                        bCtx.arc(px, 43, 3.0, 0, Math.PI * 2);
+                        bCtx.fillStyle = '#b45309';
+                        bCtx.fill();
+
+                        bCtx.beginPath();
+                        bCtx.arc(px, evY + 8, 3.0, 0, Math.PI * 2);
+                        bCtx.strokeStyle = '#050505';
+                        bCtx.stroke();
+                    }
+                } else {
+                    bCtx.fillStyle = '#ffffff';
+                    bCtx.strokeStyle = '#71717a';
+                    bCtx.fillRect(padX, 12, boxW, 26);
+                    bCtx.strokeRect(padX, 12, boxW, 26);
+
+                    bCtx.fillStyle = state.isBreakdown ? '#991b1b' : '#050505';
+                    bCtx.font = 'bold 9.5px monospace';
+                    bCtx.textAlign = 'center';
+                    bCtx.fillText(
+                        state.isBreakdown
+                            ? 'IONIZAÇÃO / RUPTURA! Portadores em Ec'
+                            : `Band Gap Largo: Eg ≈ ${mat.bandGapEv.toFixed(1).replace('.', ',')} eV`,
+                        padX + boxW / 2,
+                        72
+                    );
+
+                    bCtx.fillStyle = 'rgba(5, 5, 5, 0.11)';
+                    bCtx.strokeStyle = '#050505';
+                    bCtx.fillRect(padX, 100, boxW, 34);
+                    bCtx.strokeRect(padX, 100, boxW, 34);
+
+                    bCtx.fillStyle = '#71717a';
+                    bCtx.font = '9.5px monospace';
+                    bCtx.fillText(state.gasStage === 'corona' ? 'Ionização Parcial (Corona)' : 'Banda de Condução (Vazia)', padX + boxW / 2, 28);
+                    bCtx.fillStyle = '#050505';
+                    bCtx.font = 'bold 9.5px monospace';
+                    bCtx.fillText(mat.category === 'gas' ? 'Estados Moleculares N₂ / O₂' : 'Banda de Valência (Octeto Cheio)', padX + boxW / 2, 120);
+                }
+            }
+
+            // =========================================================================
+            // 10. ATUALIZAÇÃO DE TELEMETRIA E RÓTULOS ACADÊMICOS
+            // =========================================================================
+            function updateInspectorLabels() {
+                const mat = MATERIALS[state.material];
+                const num = String(state.selectedIdx + 1).padStart(2, '0');
+
+                if (mat.category === 'gas') {
+                    const ent = state.entities[state.selectedIdx] || state.entities[0];
+                    inspectedAtomTag.textContent = `Molécula #${num}`;
+                    specElement.textContent = ent && ent.type === 'O2' ? 'Oxigênio (O₂, Z=8)' : 'Nitrogênio (N₂, Z=7)';
+                    specConfig.textContent = ent ? ent.configText : mat.configText;
+                    specValence.textContent = ent && ent.type === 'O2' ? 'L(6)+L(6) Dupla' : 'L(5)+L(5) Tripla';
+                    specThermalState.textContent = (ent && ent.ionized) ? 'Ionizada (Cátion⁺)' : (state.temperature === 0 ? '0 K (molécula esquemática)' : 'Neutra em Voo');
+                } else {
+                    inspectedAtomTag.textContent = `Átomo #${num}`;
+                    specElement.textContent = `${mat.name} (Z=${mat.atomicNumber})`;
+                    specConfig.textContent = mat.configText;
+                    specValence.textContent = mat.valenceLabel;
+
+                    if (state.temperature === 0) {
+                        specThermalState.textContent = mat.category === 'metal' ? '0 K (elétrons ainda móveis)' : mat.category === 'semiconductor' ? '0 K (sem portadores térmicos)' : '0 K (idealizado)';
+                    } else if (mat.category === 'metal') {
+                        specThermalState.textContent = state.fieldVm > 0 ? 'Deriva Ôhmica' : 'Gás Eletrônico';
+                    } else if (mat.category === 'semiconductor') {
+                        specThermalState.textContent = state.carriers.length > 0 ? 'Ionização Térmica' : 'Ligação Covalente';
+                    } else {
+                        specThermalState.textContent = state.fieldVm > 0 ? 'Dipolo Polarizado' : 'Octeto Estável';
+                    }
+                }
+            }
+
+            function updateTelemetry() {
+                const mat = MATERIALS[state.material];
+                const T = state.temperature;
+                const tCelsius = T - 273.15;
+                const E_Vm = state.fieldVm;
+                const scale = getActiveScale();
+
+                const tStr = `${T.toFixed(T % 1 === 0 ? 0 : 2).replace('.', ',')} K (${tCelsius.toFixed(1).replace('.', ',')} °C)`;
+                valTemp.textContent = tStr;
+                canvasTempReadout.textContent = `T = ${tStr}`;
+
+                if (mat.category === 'metal') {
+                    canvasThermalSpeed.textContent = 'Camadas: ocupação esquemática; elétrons livres se deslocam';
+                } else if (T === 0) {
+                    canvasThermalSpeed.textContent = '0 K: sem excitação térmica no modelo';
+                } else {
+                    canvasThermalSpeed.textContent = `Agitação térmica: ${Math.round((T / 293.15) * 100)}% amb.`;
+                }
+
+                // Exibição do Campo Elétrico na unidade ativa + equivalente SI
+                const displayVal = E_Vm / scale.toVm;
+                const decimals = scale.unit === 'mV/m' ? 1 : (scale.unit === 'V/m' ? 0 : 2);
+                valField.textContent = `${displayVal.toFixed(decimals).replace('.', ',')} ${scale.unit}`;
+
+                const formattedE = formatFieldSI(E_Vm);
+                metricField.textContent = formattedE.main;
+                metricFieldSub.textContent = formattedE.sub;
+
+                // Cálculos físicos por classe de material
+                if (mat.category === 'metal') {
+                    const tEff = Math.max(-230, tCelsius);
+                    const ratio20 = (1 + mat.alpha0 * tEff) / (1 + mat.alpha0 * 20);
+                    const sigma = mat.sigma20 / Math.max(0.02, ratio20);
+
+                    metricCond.textContent = `${(sigma / 1e7).toFixed(2).replace('.', ',')} × 10⁷ S/m`;
+                    metricCondSub.textContent = T < 40 ? 'Extrapolação didática com limite residual fixo' : 'σ(T) = 1 / [ρ₀(1 + α₀t)]';
+
+                    // J = sigma * E (A/m²)
+                    const J = sigma * E_Vm;
+                    if (J === 0) metricCurrent.textContent = '0,00 A/m²';
+                    else if (J < 1e6) metricCurrent.textContent = `${(J / 1e3).toFixed(1).replace('.', ',')} kA/m²`;
+                    else metricCurrent.textContent = `${(J / 1e6).toFixed(2).replace('.', ',')} MA/m²`;
+
+                    // vd = mu * E (m/s -> mm/s)
+                    const mu = mat.mobility20 / Math.max(0.02, ratio20);
+                    const vd_mm_s = mu * E_Vm * 1000;
+                    metricDrift.textContent = `v_d = ${vd_mm_s < 10 ? vd_mm_s.toFixed(2).replace('.', ',') : vd_mm_s.toFixed(1).replace('.', ',')} mm/s`;
+
+                    metricCarriers.textContent = mat.carrierDensityText;
+                    metricCarriersSub.textContent = '1e⁻ valência por átomo';
+
+                } else if (mat.category === 'semiconductor') {
+                    if (T === 0) {
+                        metricCond.textContent = '0,00 S/m';
+                        metricCondSub.textContent = 'Sem portadores térmicos (modelo intrínseco ideal)';
+                        metricCurrent.textContent = '0,00 A/m²';
+                        metricDrift.textContent = 'v_d = 0,00 mm/s';
+                        metricCarriers.textContent = '0 m⁻³ (0 K)';
+                        metricCarriersSub.textContent = 'Valência ocupada; elétrons continuam presentes';
+                    } else {
+                        const isGe = (state.material === 'germanium');
+                        const ni293 = isGe ? 2.4e19 : 1.5e16;
+                        const eg = mat.bandGapEv;
+                        const kB = 8.617e-5;
+                        const ni = ni293 * Math.pow(T / 293.15, 1.5) * Math.exp((-eg / (2 * kB)) * (1 / T - 1 / 293.15));
+                        const sigma = ni * 1.6e-19 * (isGe ? 0.58 : 0.19); // soma mobilidades e- + h+
+
+                        metricCond.textContent = sigma < 1e-3 ? `${sigma.toExponential(1).replace('.', ',')} S/m` : `${sigma.toFixed(2).replace('.', ',')} S/m`;
+                        metricCondSub.textContent = 'σ(T) estimada; mobilidade mantida constante';
+
+                        const J = sigma * E_Vm;
+                        if (J === 0) metricCurrent.textContent = '0,00 A/m²';
+                        else if (J < 1) metricCurrent.textContent = `${(J * 1000).toFixed(2).replace('.', ',')} mA/m²`;
+                        else metricCurrent.textContent = `${J.toFixed(1).replace('.', ',')} A/m²`;
+
+                        const vd_m_s = (ni > 1e10) ? mat.mobility20 * E_Vm : 0;
+                        metricDrift.textContent = `v_d = ${vd_m_s.toFixed(1).replace('.', ',')} m/s`;
+                        metricCarriers.textContent = ni < 1e6 ? '< 10⁶ m⁻³' : `${ni.toExponential(1).replace('.', ',')} m⁻³`;
+                        metricCarriersSub.textContent = 'Pares elétron-lacuna (nᵢ = pᵢ)';
+                    }
+
+                } else if (mat.category === 'gas') {
+                    if (state.gasStage === 'none') {
+                        metricCond.textContent = '~10⁻¹⁵ S/m';
+                        metricCondSub.textContent = 'Isolante gasoso (N₂ / O₂)';
+                        metricCurrent.textContent = '≈ 0 A/m²';
+                        metricDrift.textContent = 'Sem ionização';
+                        metricCarriers.textContent = '~10⁹ íons/m³';
+                        metricCarriersSub.textContent = 'Ionização natural residual';
+                    } else if (state.gasStage === 'dark') {
+                        metricCond.textContent = '~10⁻¹² S/m';
+                        metricCondSub.textContent = 'Estágio (a): Descarga Escura';
+                        metricCurrent.textContent = '~10⁻⁶ A/m²';
+                        metricDrift.textContent = 'Corrente de fuga';
+                        metricCarriers.textContent = '~10¹¹ m⁻³';
+                        metricCarriersSub.textContent = 'Íons residuais acelerados';
+                    } else if (state.gasStage === 'corona') {
+                        metricCond.textContent = '~10⁻⁵ S/m';
+                        metricCondSub.textContent = 'Estágio (b): Efeito Corona + O₃';
+                        metricCurrent.textContent = '~25 A/m²';
+                        metricDrift.textContent = 'Perfuração parcial';
+                        metricCarriers.textContent = '~10¹⁶ m⁻³';
+                        metricCarriersSub.textContent = 'Eflúvio junto ao eletrodo';
+                    } else {
+                        metricCond.textContent = '~10⁴ S/m';
+                        metricCondSub.textContent = 'Estágio (c): Arco Disruptivo!';
+                        metricCurrent.textContent = '> 10 MA/m²';
+                        metricDrift.textContent = 'Avalanche completa';
+                        metricCarriers.textContent = '> 10²¹ m⁻³';
+                        metricCarriersSub.textContent = 'Plasma ionizado (N₂⁺/O₂⁺)';
+                    }
+
+                } else {
+                    if (state.isBreakdown) {
+                        metricCond.textContent = '~10² S/m';
+                        metricCondSub.textContent = 'Arvorejamento / Carbonização';
+                        metricCurrent.textContent = '> 1 MA/m²';
+                        metricDrift.textContent = 'Ruptura irreversível';
+                        metricCarriers.textContent = 'Avalanche e⁻';
+                        metricCarriersSub.textContent = 'Degradação dielétrica';
+                    } else {
+                        metricCond.textContent = '< 10⁻¹⁶ S/m';
+                        metricCondSub.textContent = 'Isolante sólido (Octeto L8)';
+                        metricCurrent.textContent = '0,00 A/m²';
+                        metricDrift.textContent = E_Vm > 0 ? 'Polarização elástica' : 'Sem deslocamento';
+                        metricCarriers.textContent = E_Vm > 0 ? 'Dipolos' : '0 m⁻³';
+                        metricCarriersSub.textContent = 'Sem portadores livres';
+                    }
+                }
+
+                // Banners e Badges
+                if (mat.category === 'gas' && state.gasStage === 'corona') {
+                    breakdownBanner.classList.remove('hidden');
+                    breakdownBanner.className = 'absolute top-11 left-1/2 -translate-x-1/2 bg-paper border-2 border-valence text-valence px-3.5 py-1.5 shadow-sm flex items-center gap-2 pointer-events-none max-w-[88%]';
+                    breakdownTitle.textContent = 'Estágio (b): Descarga Luminescente / Efeito Corona';
+                    breakdownDesc.textContent = 'Perfuração incompleta próxima ao eletrodo: emissão violeta e geração de Ozônio (O₃).';
+                } else if (state.isBreakdown) {
+                    breakdownBanner.classList.remove('hidden');
+                    breakdownBanner.className = 'absolute top-11 left-1/2 -translate-x-1/2 bg-paper border-2 border-rupture text-rupture px-3.5 py-1.5 shadow-sm flex items-center gap-2 pointer-events-none max-w-[88%]';
+                    breakdownTitle.textContent = mat.category === 'gas'
+                        ? 'Estágio (c): Perfuração Completa da Camada Gasosa'
+                        : 'Ruptura Dielétrica por Arvorejamento Elétrico';
+                    breakdownDesc.textContent = mat.category === 'gas'
+                        ? 'Campo superou a rigidez dielétrica (~3,0 kV/mm): centelha e arco condutor entre placas.'
+                        : 'Rigidez dielétrica ultrapassada (>22 kV/mm): ionização em avalanche.';
+                } else {
+                    breakdownBanner.classList.add('hidden');
+                }
+
+                if (state.isBreakdown) {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-rupture bg-paper text-rupture';
+                    statusBadge.textContent = mat.category === 'gas' ? 'Estágio (c): Arco Disruptivo (Condutor)' : 'Ruptura Dielétrica (Avalanche)';
+                } else if (mat.category === 'gas' && state.gasStage === 'corona') {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-valence bg-paper text-valence';
+                    statusBadge.textContent = 'Estágio (b): Efeito Corona / Eflúvio (O₃)';
+                } else if (mat.category === 'gas' && state.gasStage === 'dark') {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-ink bg-subtle text-ink';
+                    statusBadge.textContent = 'Estágio (a): Descarga Escura (Fuga)';
+                } else if (T === 0 && mat.category === 'semiconductor') {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-ink bg-subtle text-ink';
+                    statusBadge.textContent = '0 K: Sem portadores térmicos intrínsecos (modelo)';
+                } else if (E_Vm === 0) {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-ink bg-paper text-ink';
+                    statusBadge.textContent = `Equilíbrio Térmico (T = ${T.toFixed(0)} K, E = 0)`;
+                } else if (mat.category === 'metal') {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-valence bg-paper text-valence';
+                    statusBadge.textContent = `Condução Metálica Ôhmica (${mat.symbol})`;
+                } else if (mat.category === 'semiconductor') {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-ink bg-paper text-ink';
+                    statusBadge.textContent = 'Condução Intrínseca (Elétrons + Lacunas)';
+                } else {
+                    statusBadge.className = 'font-mono font-semibold text-[11px] px-2 py-0.5 border border-ink bg-subtle text-ink';
+                    statusBadge.textContent = 'Isolante / Dielétrico (Sem Corrente)';
+                }
+
+                updateInspectorLabels();
+            }
+
+            // =========================================================================
+            // 11. EVENTOS DE INTERAÇÃO E PRESETS DE AULA
+            // =========================================================================
+            function selectMaterial(matId, resetScaleToDefault = true) {
+                state.material = matId;
+
+                matTabs.forEach(t => {
+                    const isTarget = (t.getAttribute('data-material') === matId);
+                    const subDiv = t.querySelector('div div:last-child');
+                    const unitBadge = t.querySelector('span:last-child');
+                    const symBox = t.querySelector('span:first-child');
+
+                    if (isTarget) {
+                        t.className = 'mat-tab active px-2.5 py-2 text-left transition bg-ink text-paper flex items-center justify-between gap-2 border-r lg:border-r-0 border-line';
+                        if (subDiv) subDiv.className = 'text-[10px] font-mono opacity-80 truncate';
+                        if (unitBadge) unitBadge.className = 'text-[9px] font-mono px-1 py-0.5 border border-current shrink-0';
+                        if (symBox) symBox.className = symBox.className.replace('border-line', 'border-current');
+                    } else {
+                        t.className = 'mat-tab px-2.5 py-2 text-left transition bg-paper text-ink hover:bg-subtle flex items-center justify-between gap-2 border-r lg:border-r-0 border-line';
+                        if (subDiv) subDiv.className = 'text-[10px] font-mono text-zinc-500 truncate';
+                        if (unitBadge) unitBadge.className = 'text-[9px] font-mono px-1 py-0.5 border border-line text-zinc-500 shrink-0';
+                        if (symBox) symBox.className = symBox.className.replace('border-current', 'border-line');
+                    }
+                });
+
+                const mat = MATERIALS[matId];
+                pedagogicalNote.innerHTML = mat.note;
+                bandNote.innerHTML = mat.bandNote;
+                bandGapBadge.textContent = `Eg = ${mat.bandGapEv === 0 ? '0' : mat.bandGapEv.toFixed(2).replace('.', ',')} eV`;
+
+                legendHole.classList.toggle('hidden', mat.category !== 'semiconductor');
+                legendHole.classList.toggle('flex', mat.category === 'semiconductor');
+                legendIon.classList.toggle('hidden', mat.category !== 'gas');
+                legendIon.classList.toggle('flex', mat.category === 'gas');
+
+                configureFieldSlider(resetScaleToDefault);
+                initEntities();
+                updateTelemetry();
+            }
+
+            matTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    selectMaterial(tab.getAttribute('data-material'), true);
+                });
+            });
+
+            // Presets Didáticos de Bancada
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.getAttribute('data-preset');
+                    if (preset === 'bench_low') {
+                        state.temperature = 293.15;
+                        sliderTemp.value = 293.15;
+                        highlightPreset(293.15);
+                        selectMaterial('copper', false);
+                        state.autoScale = true;
+                        configureFieldSlider(false);
+                        sliderField.value = 50;
+                        state.fieldVm = 0.050; // 50 mV/m
+                    } else if (preset === 'semi_room') {
+                        state.temperature = 300;
+                        sliderTemp.value = 300;
+                        highlightPreset(300);
+                        selectMaterial('silicon', false);
+                        state.autoScale = true;
+                        configureFieldSlider(false);
+                        sliderField.value = 500;
+                        state.fieldVm = 500; // 500 V/m
+                    } else if (preset === 'high_voltage') {
+                        state.temperature = 293.15;
+                        sliderTemp.value = 293.15;
+                        highlightPreset(293.15);
+                        selectMaterial('air', false);
+                        state.autoScale = true;
+                        configureFieldSlider(false);
+                        sliderField.value = 3.6;
+                        state.fieldVm = 3.6e6; // 3,6 kV/mm -> rompe o ar!
+                    } else if (preset === 'zero_kelvin') {
+                        state.temperature = 0;
+                        sliderTemp.value = 0;
+                        highlightPreset(0);
+                        selectMaterial('silicon', false);
+                        state.autoScale = true;
+                        configureFieldSlider(false);
+                        sliderField.value = 2000;
+                        state.fieldVm = 2000; // 2000 V/m em 0 K -> 0 corrente!
+                    }
+                    initEntities();
+                    updateTelemetry();
+                });
+            });
+
+            btnScaleMode.addEventListener('click', () => {
+                state.autoScale = !state.autoScale;
+                configureFieldSlider(false);
+                updateTelemetry();
+            });
+
+            sliderField.addEventListener('input', (e) => {
+                const scale = getActiveScale();
+                state.fieldVm = parseFloat(e.target.value) * scale.toVm;
+                updateTelemetry();
+            });
+
+            sliderTemp.addEventListener('input', (e) => {
+                state.temperature = parseFloat(e.target.value);
+                highlightPreset(state.temperature);
+                if (MATERIALS[state.material].category === 'semiconductor') {
+                    updateSemiconductorCarriers();
+                }
+                updateTelemetry();
+            });
+
+            tempPresets.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseFloat(btn.getAttribute('data-temp'));
+                    state.temperature = val;
+                    sliderTemp.value = val;
+                    highlightPreset(val);
+                    if (MATERIALS[state.material].category === 'semiconductor') {
+                        updateSemiconductorCarriers();
+                    }
+                    updateTelemetry();
+                });
+            });
+
+            function highlightPreset(tVal) {
+                tempPresets.forEach(b => {
+                    const bVal = parseFloat(b.getAttribute('data-temp'));
+                    if (Math.abs(bVal - tVal) < 0.1) {
+                        b.className = 'temp-preset py-0.5 px-1 border border-ink bg-ink text-paper font-mono text-[10px] text-center transition';
+                    } else {
+                        b.className = 'temp-preset py-0.5 px-1 border border-line bg-paper hover:border-ink font-mono text-[10px] text-center transition';
+                    }
+                });
+            }
+
+            btnPolNormal.addEventListener('click', () => {
+                state.polarity = 1;
+                btnPolNormal.className = 'py-1 px-2 border border-ink bg-ink text-paper font-mono text-[10px] uppercase tracking-wider transition';
+                btnPolReverse.className = 'py-1 px-2 border border-line bg-paper text-zinc-600 hover:border-ink font-mono text-[10px] uppercase tracking-wider transition';
+            });
+
+            btnPolReverse.addEventListener('click', () => {
+                state.polarity = -1;
+                btnPolReverse.className = 'py-1 px-2 border border-ink bg-ink text-paper font-mono text-[10px] uppercase tracking-wider transition';
+                btnPolNormal.className = 'py-1 px-2 border border-line bg-paper text-zinc-600 hover:border-ink font-mono text-[10px] uppercase tracking-wider transition';
+            });
+
+            btnViewAll.addEventListener('click', () => {
+                state.viewMode = 'all';
+                btnViewAll.className = 'py-1.5 px-2 bg-ink text-paper font-mono text-[10px] transition';
+                btnViewValence.className = 'py-1.5 px-2 bg-paper text-ink hover:bg-subtle font-mono text-[10px] transition';
+            });
+
+            btnViewValence.addEventListener('click', () => {
+                state.viewMode = 'valence';
+                btnViewValence.className = 'py-1.5 px-2 bg-ink text-paper font-mono text-[10px] transition';
+                btnViewAll.className = 'py-1.5 px-2 bg-paper text-ink hover:bg-subtle font-mono text-[10px] transition';
+            });
+
+            chkVectors.addEventListener('change', (e) => state.showVectors = e.target.checked);
+            chkTrails.addEventListener('change', (e) => state.showTrails = e.target.checked);
+
+            btnPause.addEventListener('click', () => {
+                state.paused = !state.paused;
+                pauseIcon.textContent = state.paused ? '▶' : '❚❚';
+                pauseLabel.textContent = state.paused ? 'Continuar' : 'Pausar';
+            });
+
+            btnStep.addEventListener('click', () => {
+                if (!state.paused) {
+                    state.paused = true;
+                    pauseIcon.textContent = '▶';
+                    pauseLabel.textContent = 'Continuar';
+                }
+                stepPhysics();
+                updateTelemetry();
+                drawMainCanvas();
+                drawShellInspector();
+                drawBandDiagram();
+            });
+
+            btnReset.addEventListener('click', () => {
+                state.autoScale = true;
+                state.polarity = 1;
+                state.temperature = 293.15;
+                state.paused = false;
+                pauseIcon.textContent = '❚❚';
+                pauseLabel.textContent = 'Pausar';
+                sliderTemp.value = 293.15;
+                highlightPreset(293.15);
+                btnPolNormal.click();
+                configureFieldSlider(true);
+                initEntities();
+                updateTelemetry();
+            });
+
+            function setPresentationMode(enabled) {
+                document.body.classList.toggle('presentation-mode', enabled);
+                btnPresentation.setAttribute('aria-pressed', String(enabled));
+                btnPresentation.textContent = enabled ? 'Voltar aos controles' : '⛶ Modo apresentação';
+                requestAnimationFrame(resizeAll);
+            }
+
+            btnPresentation.addEventListener('click', () => {
+                setPresentationMode(!document.body.classList.contains('presentation-mode'));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && refModal.classList.contains('hidden') && document.body.classList.contains('presentation-mode')) {
+                    setPresentationMode(false);
+                }
+            });
+
+            function loop() {
+                if (!state.paused) {
+                    stepPhysics();
+                    if (MATERIALS[state.material].category === 'gas') {
+                        updateTelemetry();
+                    }
+                }
+                drawMainCanvas();
+                drawShellInspector();
+                drawBandDiagram();
+                requestAnimationFrame(loop);
+            }
+
+            window.onload = function() {
+                configureFieldSlider(true);
+                resizeAll();
+                updateTelemetry();
+                loop();
+            };
+        })();
+    </script>
+</body>
+</html>
